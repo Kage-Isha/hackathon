@@ -1,0 +1,131 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Redirect Patient - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Admin Dashboard</a></li>
+                    <li class="breadcrumb-item active">Redirect Patient</li>
+                </ol>
+            </nav>
+
+            <!-- Redirect Patient Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-paper-plane me-2"></i>
+                        Redirect Patient & Send Notification
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Appointment Details -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-3">Appointment Details</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Patient:</strong> {{ appointment.patient.user.get_full_name }}</p>
+                                            <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+                                            <p><strong>Time:</strong> {{ appointment.appointment_time }} - {{ appointment.end_time }}</p>
+                                            <p><strong>Status:</strong> 
+                                                <span class="badge bg-{{ appointment.status|yesno:'success,warning,info,primary,secondary,danger' }}">
+                                                    {{ appointment.get_status_display }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Email:</strong> {{ appointment.patient.user.email }}</p>
+                                            <p><strong>Phone:</strong> {{ appointment.patient.user.phone|default:'Not provided' }}</p>
+                                            <p><strong>Reason:</strong> {{ appointment.reason_for_visit|default:'Not specified' }}</p>
+                                            <p><strong>Symptoms:</strong> {{ appointment.symptoms|truncatewords:20 }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Notification Preview -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-3">Email Notification Preview</h6>
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="me-3">
+                                            <i class="fas fa-envelope fa-2x text-info"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Email will be sent to:</h6>
+                                            <p class="text-muted mb-0">{{ appointment.patient.user.email }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-info">
+                                        <h6 class="alert-heading">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Email Content
+                                        </h6>
+                                        {% if appointment.doctor %}
+                                            <p><strong>Subject:</strong> Doctor Assigned - Your Appointment on {{ appointment.appointment_date }}</p>
+                                            <p><strong>Content:</strong> The patient will receive an email with the assigned doctor's details, consultation fee information, and any additional payment requirements if applicable.</p>
+                                        {% else %}
+                                            <p><strong>Subject:</strong> Appointment Reminder - {{ appointment.appointment_date }} at {{ appointment.appointment_time }}</p>
+                                            <p><strong>Content:</strong> The patient will receive a reminder email with their appointment details. Since no doctor is assigned yet, they will be notified when a doctor is assigned.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Redirect Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="alert alert-warning">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        Before Proceeding
+                                    </h6>
+                                    <p class="mb-2">Please ensure that:</p>
+                                    <ul class="mb-0">
+                                        <li>The patient's email address is correct: <strong>{{ appointment.patient.user.email }}</strong></li>
+                                        <li>The appointment details are accurate</li>
+                                        <li>Any necessary doctor assignments have been made (if applicable)</li>
+                                        <li>The email server configuration is working properly</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'appointments:admin_dashboard' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                                    </a>
+                                    <button type="submit" class="btn btn-info">
+                                        <i class="fas fa-paper-plane me-2"></i> Send Email & Notify Patient
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

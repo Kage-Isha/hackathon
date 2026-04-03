@@ -1,0 +1,218 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Create Appointment - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Admin Dashboard</a></li>
+                    <li class="breadcrumb-item active">Create Appointment</li>
+                </ol>
+            </nav>
+
+            <!-- Create Appointment Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Create Appointment for Patient
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="patient" class="form-label">
+                                        <i class="fas fa-user me-1"></i> Select Patient
+                                    </label>
+                                    <select name="patient" id="patient" class="form-select" required>
+                                        <option value="">Choose a patient...</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}">
+                                                {{ patient.user.get_full_name }} ({{ patient.user.email }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="doctor" class="form-label">
+                                        <i class="fas fa-user-md me-1"></i> Select Doctor (Optional)
+                                    </label>
+                                    <select name="doctor" id="doctor" class="form-select">
+                                        <option value="">Choose a doctor...</option>
+                                        {% for doctor in doctors %}
+                                            <option value="{{ doctor.id }}">
+                                                Dr. {{ doctor.user.get_full_name }} - {{ doctor.specialization }} (Fee: Rs. {{ doctor.consultation_fee }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="department" class="form-label">
+                                        <i class="fas fa-hospital me-1"></i> Select Department (Optional)
+                                    </label>
+                                    <select name="department" id="department" class="form-select">
+                                        <option value="">Choose a department...</option>
+                                        {% for department in departments %}
+                                            <option value="{{ department.id }}">{{ department.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="appointment_date" class="form-label">
+                                        <i class="fas fa-calendar me-1"></i> Appointment Date
+                                    </label>
+                                    {{ form.appointment_date }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="appointment_time" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> Start Time
+                                    </label>
+                                    {{ form.appointment_time }}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="end_time" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> End Time
+                                    </label>
+                                    {{ form.end_time }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="symptoms" class="form-label">
+                                        <i class="fas fa-notes-medical me-1"></i> Symptoms
+                                    </label>
+                                    {{ form.symptoms }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="reason_for_visit" class="form-label">
+                                        <i class="fas fa-comment-medical me-1"></i> Reason for Visit
+                                    </label>
+                                    {{ form.reason_for_visit }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Important Notes -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Important Notes
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>This appointment will be marked as admin-created and will bypass the patient booking restriction.</li>
+                                        <li>If a doctor is assigned, the appointment will be automatically confirmed.</li>
+                                        <li>If no doctor is assigned, the appointment will remain scheduled until a doctor is assigned.</li>
+                                        <li>Patient will receive email notification of the appointment details.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'appointments:admin_dashboard' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save me-2"></i> Create Appointment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const patientSelect = document.getElementById('patient');
+    const doctorSelect = document.getElementById('doctor');
+    const departmentSelect = document.getElementById('department');
+    
+    // Function to fetch doctor details and populate fields
+    function fetchDoctorDetails(doctorId) {
+        console.log('Fetching details for doctor ID:', doctorId);
+        
+        if (!doctorId) {
+            // Reset fields if no doctor selected
+            departmentSelect.value = '';
+            return;
+        }
+        
+        fetch(`/appointments/api/doctor-details/?doctor_id=${doctorId}`)
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Received data:', data);
+                if (data.success) {
+                    const doctor = data.doctor;
+                    
+                    // Auto-select department
+                    if (doctor.department) {
+                        console.log('Setting department to:', doctor.department.id);
+                        departmentSelect.value = doctor.department.id;
+                    }
+                } else {
+                    console.error('Error:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching doctor details:', error);
+            });
+    }
+    
+    // Event listener for doctor selection
+    if (doctorSelect) {
+        doctorSelect.addEventListener('change', function() {
+            console.log('Doctor selection changed to:', this.value);
+            fetchDoctorDetails(this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

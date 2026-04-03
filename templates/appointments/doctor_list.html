@@ -1,0 +1,252 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Find Doctors - Hospital Appointment System{% endblock %}
+
+{% block extra_css %}
+<style>
+.search-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.doctor-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.doctor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.rating-stars {
+    color: #ffc107;
+}
+
+.doctor-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.search-form .form-control {
+    border-radius: 10px;
+    border: none;
+    padding: 12px 20px;
+}
+
+.search-form .btn {
+    border-radius: 10px;
+    padding: 12px 25px;
+    font-weight: 600;
+}
+
+.badge-specialization {
+    background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+
+.location-info {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.price-tag {
+    background: #28a745;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Search Section -->
+    <div class="search-card">
+        <h2 class="text-center mb-4">🔍 Find Your Doctor</h2>
+        <form method="get" class="search-form">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search_query" class="form-control" 
+                           placeholder="Search by doctor name..." 
+                           value="{{ search_form.search_query.value|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="specialization" class="form-control">
+                        <option value="">All Specializations</option>
+                        {% for choice in search_form.specialization.field.choices %}
+                            {% if choice.0 %}
+                                <option value="{{ choice.0 }}" {% if search_form.specialization.value == choice.0 %}selected{% endif %}>
+                                    {{ choice.1 }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="location" class="form-control" 
+                           placeholder="Search by location..." 
+                           value="{{ search_form.location.value|default:'' }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="min_rating" class="form-control">
+                        {% for choice in search_form.min_rating.field.choices %}
+                            <option value="{{ choice.0 }}" {% if search_form.min_rating.value == choice.0 %}selected{% endif %}>
+                                {{ choice.1 }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-light w-100">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div class="row">
+        {% if doctors %}
+            {% for doctor in doctors %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card doctor-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="doctor-avatar me-3">
+                                    {% if doctor.profile_picture %}
+                                        {% if doctor.profile_picture.url %}
+                                            <img src="{{ doctor.profile_picture.url }}" alt="Dr. {{ doctor.user.get_full_name }}" 
+                                                 class="rounded-circle" style="width: 80px; height: 80px; object-fit: cover;"
+                                                 onerror="this.onerror=null; this.style.display='none'; this.parentNode.innerHTML='{{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}';">
+                                        {% else %}
+                                            {{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}
+                                        {% endif %}
+                                    {% else %}
+                                        {{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h5 class="card-title mb-0">Dr. {{ doctor.user.get_full_name }}</h5>
+                                    <span class="badge-specialization">{{ doctor.specialization }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {% if doctor.average_rating > 0 %}
+                                    <div class="rating-stars">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= doctor.average_rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="text-muted">({{ doctor.total_reviews }} reviews)</span>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">No reviews yet</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="card-text">{{ doctor.bio|truncatewords:15 }}</p>
+                            
+                            <div class="mb-3">
+                                {% if doctor.location %}
+                                    <div class="location-info">
+                                        <i class="fas fa-map-marker-alt"></i> {{ doctor.location }}
+                                    </div>
+                                {% endif %}
+                                <div class="mt-2">
+                                    <span class="price-tag">Rs. {{ doctor.consultation_fee }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'appointments:doctor_detail' doctor.pk %}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> View Profile
+                                </a>
+                                {% if request.user.user_type == 'ADMIN' %}
+                                    <a href="{% url 'appointments:doctor_edit' doctor.pk %}" 
+                                       class="btn btn-outline-warning btn-sm">
+                                        <i class="fas fa-edit"></i> Edit Profile
+                                    </a>
+                                {% endif %}
+                                <a href="{% url 'appointments:book_appointment' %}?doctor={{ doctor.pk }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-calendar-plus"></i> Book Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-search" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h3 class="mt-3">No doctors found</h3>
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Previous</a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.urlencode %}&{{ request.GET.urlencode }}{% endif %}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

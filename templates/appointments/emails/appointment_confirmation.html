@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Confirmation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-top: none;
+        }
+        .appointment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .payment-info {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 12px;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Appointment Confirmed</h1>
+        <p>Your appointment has been successfully booked and paid</p>
+    </div>
+    
+    <div class="content">
+        <p>Dear <span class="highlight">{{ patient.user.get_full_name }}</span>,</p>
+        
+        <p>Thank you for booking an appointment with our hospital. Your appointment has been confirmed and payment has been received.</p>
+        
+        <div class="appointment-details">
+            <h3>📅 Appointment Details</h3>
+            <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+            <p><strong>Time:</strong> {{ appointment.appointment_time }} - {{ appointment.end_time }}</p>
+            <p><strong>Patient:</strong> {{ patient.user.get_full_name }}</p>
+            
+            {% if doctor %}
+                <p><strong>Doctor:</strong> Dr. {{ doctor.user.get_full_name }} ({{ doctor.specialization }})</p>
+            {% else %}
+                <p><strong>Doctor:</strong> <em>To be assigned by admin</em></p>
+            {% endif %}
+            
+            {% if department %}
+                <p><strong>Department:</strong> {{ department.name }}</p>
+            {% else %}
+                <p><strong>Department:</strong> <em>To be assigned by admin</em></p>
+            {% endif %}
+            
+            {% if appointment.reason_for_visit %}
+                <p><strong>Reason for Visit:</strong> {{ appointment.reason_for_visit }}</p>
+            {% endif %}
+        </div>
+        
+        <div class="payment-info">
+            <h3>💳 Payment Information</h3>
+            <p><strong>Amount Paid:</strong> Rs. {{ amount }}</p>
+            <p><strong>Transaction ID:</strong> {{ transaction_id }}</p>
+            <p><strong>Payment Method:</strong> Khalti</p>
+            <p><strong>Status:</strong> <span style="color: green;">✓ Paid</span></p>
+        </div>
+        
+        {% if not doctor %}
+            <div class="alert alert-info" style="background: #d1ecf1; border: 1px solid #bee5eb; padding: 15px; border-radius: 5px;">
+                <h4>📋 Important Note</h4>
+                <p>A doctor and department will be assigned to your appointment by our admin team. You will receive an email notification once the assignment is made with the doctor's details.</p>
+                <p>If the assigned doctor's consultation fee is higher than Rs. 500, you will be notified about any additional payment required.</p>
+            </div>
+        {% endif %}
+        
+        <div class="instructions">
+            <h3>📝 Important Instructions</h3>
+            <ul>
+                <li>Please arrive 15 minutes before your scheduled appointment time</li>
+                <li>Bring a valid ID proof and any previous medical records</li>
+                <li>If you need to cancel or reschedule, please do so at least 24 hours in advance</li>
+                <li>For any queries, please contact our reception desk</li>
+            </ul>
+        </div>
+        
+        <p>We look forward to providing you with excellent healthcare services.</p>
+        
+        <p>Best regards,<br>
+        Hospital Management Team</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated email. Please do not reply to this message.</p>
+        <p>&copy; 2026 Hospital Management System. All rights reserved.</p>
+    </div>
+</body>
+</html>

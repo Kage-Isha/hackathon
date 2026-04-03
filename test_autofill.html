@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Auto-fill</title>
+</head>
+<body>
+    <h1>Test Doctor Auto-fill</h1>
+    
+    <label for="doctor">Select Doctor:</label>
+    <select id="doctor" onchange="testAutoFill()">
+        <option value="">Choose a doctor...</option>
+        <option value="1">Dr. Mina Bista - General Medicine (Fee: Rs. 500.00)</option>
+        <option value="11">Dr. Laxmi Magar - Gastroenterology (Fee: Rs. 1100.00)</option>
+    </select>
+    
+    <br><br>
+    
+    <label for="department">Department:</label>
+    <select id="department">
+        <option value="">Choose a department...</option>
+        <option value="1">General Medicine</option>
+        <option value="11">Gastroenterology</option>
+    </select>
+    
+    <br><br>
+    
+    <div id="payment-info">
+        <h6>Payment Information</h6>
+        <p>Current Payment: Rs. 500 (paid by patient)</p>
+    </div>
+    
+    <div id="debug-info"></div>
+
+    <script>
+        function testAutoFill() {
+            const doctorSelect = document.getElementById('doctor');
+            const departmentSelect = document.getElementById('department');
+            const debugInfo = document.getElementById('debug-info');
+            
+            const doctorId = doctorSelect.value;
+            debugInfo.innerHTML = `Selected doctor ID: ${doctorId}`;
+            
+            if (!doctorId) {
+                departmentSelect.value = '';
+                return;
+            }
+            
+            debugInfo.innerHTML += '<br>Fetching doctor details...';
+            
+            fetch(`/appointments/api/doctor-details/?doctor_id=${doctorId}`)
+                .then(response => {
+                    debugInfo.innerHTML += `<br>Response status: ${response.status}`;
+                    return response.json();
+                })
+                .then(data => {
+                    debugInfo.innerHTML += `<br>Data received: ${JSON.stringify(data, null, 2)}`;
+                    
+                    if (data.success) {
+                        const doctor = data.doctor;
+                        debugInfo.innerHTML += `<br>Doctor department: ${JSON.stringify(doctor.department)}`;
+                        
+                        // Auto-select department
+                        if (doctor.department) {
+                            departmentSelect.value = doctor.department.id;
+                            debugInfo.innerHTML += `<br>Department set to: ${doctor.department.id}`;
+                        }
+                        
+                        // Update payment info
+                        updatePaymentInfo(doctor.consultation_fee);
+                    } else {
+                        debugInfo.innerHTML += `<br>Error: ${data.error}`;
+                    }
+                })
+                .catch(error => {
+                    debugInfo.innerHTML += `<br>Error: ${error}`;
+                });
+        }
+        
+        function updatePaymentInfo(consultationFee) {
+            const paymentInfo = document.getElementById('payment-info');
+            const currentPayment = 500;
+            const additionalAmount = Math.max(0, consultationFee - currentPayment);
+            
+            let paymentHTML = `
+                <h6>Payment Information</h6>
+                <p>Current Payment: Rs. 500 (paid by patient)</p>
+                <p>Doctor's Fee: Rs. ${consultationFee}</p>
+            `;
+            
+            if (additionalAmount > 0) {
+                paymentHTML += `<p>Additional Payment Required: Rs. ${additionalAmount}</p>`;
+            } else {
+                paymentHTML += `<p>No additional payment required</p>`;
+            }
+            
+            paymentInfo.innerHTML = paymentHTML;
+        }
+    </script>
+</body>
+</html>

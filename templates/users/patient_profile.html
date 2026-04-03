@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Patient Profile - Hospital Appointment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h4 class="mb-0">
+                            <i class="fas fa-user me-2"></i>Patient Profile
+                        </h4>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{% url 'appointments:dashboard' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-user-circle me-2"></i>Account Information
+                            </h5>
+                            {{ user_form.username|crispy }}
+                            {{ user_form.email|crispy }}
+                            {{ user_form.first_name|crispy }}
+                            {{ user_form.last_name|crispy }}
+                            {{ user_form.phone|crispy }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-id-card me-2"></i>Personal Information
+                            </h5>
+                            {{ profile_form.date_of_birth|crispy }}
+                            {{ profile_form.gender|crispy }}
+                            {{ profile_form.address|crispy }}
+                            {{ profile_form.emergency_contact_name|crispy }}
+                            {{ profile_form.emergency_contact_phone|crispy }}
+                            {{ profile_form.blood_group|crispy }}
+                            {{ profile_form.medical_history|crispy }}
+                            {{ profile_form.allergies|crispy }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <a href="{% url 'appointments:appointment_history' %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-history me-1"></i>View Appointment History
+                                    </a>
+                                    <a href="{% url 'appointments:book_appointment' %}" class="btn btn-outline-success">
+                                        <i class="fas fa-calendar-plus me-1"></i>Book Appointment
+                                    </a>
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Update Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Quick Stats Card -->
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                        <h5 class="card-title">Total Appointments</h5>
+                        <p class="card-text display-6">{{ total_appointments|default:0 }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                        <h5 class="card-title">Completed</h5>
+                        <p class="card-text display-6">{{ completed_appointments|default:0 }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                        <h5 class="card-title">Upcoming</h5>
+                        <p class="card-text display-6">{{ upcoming_appointments|default:0 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add some interactivity to the profile form
+    const medicalHistory = document.getElementById('id_medical_history');
+    const allergies = document.getElementById('id_allergies');
+    
+    if (medicalHistory) {
+        medicalHistory.setAttribute('rows', '4');
+        medicalHistory.setAttribute('placeholder', 'Please describe any medical conditions, surgeries, or ongoing treatments...');
+    }
+    
+    if (allergies) {
+        allergies.setAttribute('rows', '3');
+        allergies.setAttribute('placeholder', 'Please list any known allergies (medications, food, etc.)...');
+    }
+    
+    // Phone number formatting
+    const phoneInput = document.getElementById('id_phone');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.slice(0, 10);
+            }
+            if (value.length >= 6) {
+                value = value.slice(0, 3) + '-' + value.slice(3, 6) + '-' + value.slice(6);
+            } else if (value.length >= 3) {
+                value = value.slice(0, 3) + '-' + value.slice(3);
+            }
+            e.target.value = value;
+        });
+    }
+});
+</script>
+{% endblock %}

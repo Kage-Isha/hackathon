@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Hospital Appointment System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Welcome to Hospital Appointment System</h1>
+                <p class="lead mb-4">
+                    Book appointments with top doctors, manage your health records, and receive quality healthcare - all in one place.
+                </p>
+                {% if not user.is_authenticated %}
+                    <div class="d-flex gap-3">
+                        <a href="{% url 'users:register_patient' %}" class="btn btn-light btn-lg">Register as Patient</a>
+                        <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-hospital" style="font-size: 12rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold">Why Choose Our System?</h2>
+                <p class="lead text-muted">Simplifying healthcare management for everyone</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-calendar-check" style="font-size: 3rem; color: #007bff;"></i>
+                        </div>
+                        <h4 class="card-title">Easy Booking</h4>
+                        <p class="card-text">Book appointments with just a few clicks. Choose your preferred doctor and time slot effortlessly.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-user-md" style="font-size: 3rem; color: #28a745;"></i>
+                        </div>
+                        <h4 class="card-title">Expert Doctors</h4>
+                        <p class="card-text">Access qualified and experienced doctors across various specializations for your healthcare needs.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-file-medical" style="font-size: 3rem; color: #17a2b8;"></i>
+                        </div>
+                        <h4 class="card-title">Digital Records</h4>
+                        <p class="card-text">Maintain your medical history and access your health records anytime, anywhere securely.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold">How It Works</h2>
+                <p class="lead text-muted">Simple steps to get started</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="step-number mb-3">
+                        <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">1</span>
+                    </div>
+                    <h5>Register</h5>
+                    <p class="text-muted">Create your account as a patient or doctor</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="step-number mb-3">
+                        <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">2</span>
+                    </div>
+                    <h5>Browse Doctors</h5>
+                    <p class="text-muted">Find doctors by specialization and availability</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="step-number mb-3">
+                        <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">3</span>
+                    </div>
+                    <h5>Book Appointment</h5>
+                    <p class="text-muted">Select your preferred date and time slot</p>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="text-center">
+                    <div class="step-number mb-3">
+                        <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">4</span>
+                    </div>
+                    <h5>Get Care</h5>
+                    <p class="text-muted">Attend your appointment and manage your health</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-primary">500+</h2>
+                    <p class="text-muted">Expert Doctors</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-success">10,000+</h2>
+                    <p class="text-muted">Happy Patients</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-info">50+</h2>
+                    <p class="text-muted">Specializations</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-warning">24/7</h2>
+                    <p class="text-muted">Support Available</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Section -->
+{% if not user.is_authenticated %}
+<section class="py-5 bg-primary text-white">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-4">Ready to Get Started?</h2>
+        <p class="lead mb-4">Join thousands of patients who trust us with their healthcare needs</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{% url 'users:register_patient' %}" class="btn btn-light btn-lg">Register Now</a>
+            <a href="{% url 'users:register_doctor' %}" class="btn btn-outline-light btn-lg">Join as Doctor</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

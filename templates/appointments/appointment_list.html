@@ -1,0 +1,320 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Appointments - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+.appointment-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.appointment-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.appointment-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1rem;
+}
+
+.appointment-body {
+    padding: 1.25rem;
+}
+
+.appointment-footer {
+    background: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    padding: 0.75rem 1rem;
+}
+
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.info-label {
+    font-weight: 600;
+    color: #495057;
+    min-width: 80px;
+    flex-shrink: 0;
+}
+
+.info-value {
+    color: #6c757d;
+    flex: 1;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-scheduled { background: #007bff; color: white; }
+.status-confirmed { background: #28a745; color: white; }
+.status-completed { background: #17a2b8; color: white; }
+.status-cancelled { background: #dc3545; color: white; }
+.status-in_progress { background: #6f42c1; color: white; }
+.status-no_show { background: #ffc107; color: #212529; }
+
+.reason-section, .symptoms-section {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.section-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.section-content {
+    font-size: 0.875rem;
+    color: #6c757d;
+    line-height: 1.4;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.btn-action {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    transform: translateY(-1px);
+}
+
+.appointment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (max-width: 768px) {
+    .appointment-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .info-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .info-label {
+        min-width: auto;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'appointments:dashboard' %}">Dashboard</a>
+                    </li>
+                    <li class="breadcrumb-item active">Appointment</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            {% if request.user.user_type == 'PATIENT' %}
+                                My Appointment
+                            {% elif request.user.user_type == 'DOCTOR' %}
+                                My Schedule
+                            {% else %}
+                                All Appointment
+                            {% endif %}
+                        </h5>
+                        <span class="badge bg-light text-primary">
+                            {{ page_obj.paginator.count }} Total
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments List -->
+            {% if appointments %}
+                <div class="appointment-grid">
+                    {% for appointment in appointments %}
+                        <div class="appointment-card card">
+                            <div class="appointment-header">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-calendar-check me-2 text-primary"></i>
+                                        <h6 class="mb-0 fw-bold">Appointment #{{ appointment.pk }}</h6>
+                                    </div>
+                                    <span class="status-badge status-{{ appointment.status|lower }}">
+                                        {{ appointment.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="appointment-body">
+                                <!-- Basic Information -->
+                                <div class="info-row">
+                                    <span class="info-label">Date:</span>
+                                    <span class="info-value">{{ appointment.appointment_date|date:"F d, Y" }}</span>
+                                </div>
+                                
+                                <div class="info-row">
+                                    <span class="info-label">Time:</span>
+                                    <span class="info-value">{{ appointment.appointment_time|date:"H:i" }} - {{ appointment.end_time|date:"H:i" }}</span>
+                                </div>
+                                
+                                <!-- User-specific Information -->
+                                {% if request.user.user_type == 'PATIENT' %}
+                                    <div class="info-row">
+                                        <span class="info-label">Doctor:</span>
+                                        <span class="info-value">Dr. {{ appointment.doctor.user.get_full_name }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Specialization:</span>
+                                        <span class="info-value">{{ appointment.doctor.specialization }}</span>
+                                    </div>
+                                {% elif request.user.user_type == 'DOCTOR' %}
+                                    <div class="info-row">
+                                        <span class="info-label">Patient:</span>
+                                        <span class="info-value">{{ appointment.patient.user.get_full_name }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Age:</span>
+                                        <span class="info-value">{{ appointment.patient.age }} years</span>
+                                    </div>
+                                {% else %}
+                                    <div class="info-row">
+                                        <span class="info-label">Patient:</span>
+                                        <span class="info-value">{{ appointment.patient.user.get_full_name }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Doctor:</span>
+                                        <span class="info-value">Dr. {{ appointment.doctor.user.get_full_name }}</span>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Reason for Visit -->
+                                {% if appointment.reason_for_visit %}
+                                    <div class="reason-section">
+                                        <div class="section-title">Reason for Visit:</div>
+                                        <div class="section-content">{{ appointment.reason_for_visit|truncatechars:120 }}</div>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Symptoms -->
+                                {% if appointment.symptoms %}
+                                    <div class="symptoms-section">
+                                        <div class="section-title">Symptoms:</div>
+                                        <div class="section-content">{{ appointment.symptoms|truncatechars:120 }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="appointment-footer">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ appointment.created_at|date:"M d, Y H:i" }}
+                                    </small>
+                                    <div class="action-buttons">
+                                        <a href="{% url 'appointments:appointment_detail' appointment.pk %}" 
+                                           class="btn btn-primary btn-action">
+                                            <i class="fas fa-eye me-1"></i> View
+                                        </a>
+                                        {% if appointment.status == 'SCHEDULED' or appointment.status == 'CONFIRMED' %}
+                                            {% if request.user.user_type == 'PATIENT' %}
+                                                {# Cancel button removed as requested #}
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                    <nav aria-label="Appointment pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}">Previous</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <!-- No Appointments -->
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Appointments Found</h5>
+                        <p class="text-muted">
+                            {% if request.user.user_type == 'PATIENT' %}
+                                You haven't booked any appointments yet.
+                            {% elif request.user.user_type == 'DOCTOR' %}
+                                You don't have any scheduled appointments.
+                            {% else %}
+                                There are no appointments in the system.
+                            {% endif %}
+                        </p>
+                        {% if request.user.user_type == 'PATIENT' %}
+                            <a href="{% url 'appointments:doctor_list' %}" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i> Find Doctors
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

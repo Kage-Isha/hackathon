@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Dr. {{ doctor.user.get_full_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.review-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.doctor-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0 auto 1rem;
+}
+
+.rating-form {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.star-rating {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+}
+
+.star-rating .star {
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+.star-rating .star:hover,
+.star-rating .star.active {
+    color: #ffc107;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    padding: 12px 20px;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-submit {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 30px;
+    color: white;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    color: white;
+}
+
+.appointment-info {
+    background: #e8f5e8;
+    border-left: 4px solid #28a745;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="review-header">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="doctor-avatar">
+                    {{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h1>Review Dr. {{ doctor.user.get_full_name }}</h1>
+                <p class="lead">{{ doctor.specialization }}</p>
+                <p>Share your experience to help other patients make informed decisions.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Review Form -->
+            <div class="rating-form">
+                <h3 class="mb-4"><i class="fas fa-star me-2"></i>Write Your Review</h3>
+                
+                {% if pending_appointments %}
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You're reviewing based on your completed appointment(s) with Dr. {{ doctor.user.get_full_name }}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Rating -->
+                    <div class="mb-4">
+                        <label for="rating" class="form-label fw-bold">Rating <span class="text-danger">*</span></label>
+                        <div class="star-rating" id="starRating">
+                            <span class="star" data-rating="1">★</span>
+                            <span class="star" data-rating="2">★</span>
+                            <span class="star" data-rating="3">★</span>
+                            <span class="star" data-rating="4">★</span>
+                            <span class="star" data-rating="5">★</span>
+                        </div>
+                        <input type="hidden" name="rating" id="ratingValue" value="0" required>
+                        <div class="form-text">Click to rate from 1 to 5 stars</div>
+                    </div>
+
+                    <!-- Comment -->
+                    <div class="mb-4">
+                        <label for="comment" class="form-label fw-bold">Your Review</label>
+                        <textarea name="comment" id="comment" class="form-control" rows="6" 
+                                  placeholder="Share your experience with Dr. {{ doctor.user.get_full_name }}. How was your consultation? Did you feel heard and well-cared for?">{{ form.comment.value|default:'' }}</textarea>
+                        <div class="form-text">Tell us about your experience (optional)</div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-submit btn-lg">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Review
+                        </button>
+                        <a href="{% url 'appointments:doctor_detail' doctor.pk %}" class="btn btn-outline-secondary ms-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Doctor Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-user-md me-2"></i>Doctor Information</h5>
+                    <p><strong>Name:</strong> Dr. {{ doctor.user.get_full_name }}</p>
+                    <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                    <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                    <p><strong>Consultation Fee:</strong> Rs. {{ doctor.consultation_fee }}</p>
+                </div>
+            </div>
+
+            <!-- Review Guidelines -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Review Guidelines</h5>
+                    <ul class="small">
+                        <li>Be honest and constructive</li>
+                        <li>Focus on your personal experience</li>
+                        <li>Avoid offensive language</li>
+                        <li>Respect patient confidentiality</li>
+                        <li>Help others make informed decisions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const stars = document.querySelectorAll('.star');
+    const ratingValue = document.getElementById('ratingValue');
+    
+    // Set initial rating from form
+    const initialRating = '{{ form.rating.value|default:0 }}';
+    if (initialRating > 0) {
+        updateStars(parseInt(initialRating));
+    }
+    
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            ratingValue.value = rating;
+            updateStars(rating);
+        });
+        
+        star.addEventListener('mouseenter', function() {
+            const rating = parseInt(this.dataset.rating);
+            highlightStars(rating);
+        });
+    });
+    
+    document.getElementById('starRating').addEventListener('mouseleave', function() {
+        const currentRating = parseInt(ratingValue.value);
+        updateStars(currentRating);
+    });
+    
+    function updateStars(rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+    }
+    
+    function highlightStars(rating) {
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.style.color = '#ffc107';
+            } else {
+                star.style.color = '#ddd';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

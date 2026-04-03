@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Verification - Hospital Appointment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">
+                    {% if verification_success %}
+                        <i class="fas fa-check-circle me-2"></i>Email Verified
+                    {% else %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>Verification Failed
+                    {% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if verification_success %}
+                    <div class="alert alert-success text-center">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h5 class="mb-3">Email Verified Successfully!</h5>
+                        <p class="mb-4">{{ message }}</p>
+                        <a href="{% url 'users:login' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Proceed to Login
+                        </a>
+                    </div>
+                {% else %}
+                    {% if message %}
+                    <div class="alert alert-danger text-center mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        {{ message }}
+                    </div>
+                    {% endif %}
+
+                    <div class="verification-form">
+                        <p class="text-center mb-4">Please enter the 6-digit verification code sent to your email.</p>
+                        <form method="post" action="{% url 'users:verify_email_manual' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ email|default:'' }}" required placeholder="Enter your registered email">
+                            </div>
+                            <div class="mb-3">
+                                <label for="token" class="form-label">6-Digit Verification Code</label>
+                                <input type="text" class="form-control text-center fw-bold fs-4" id="token" name="token" maxlength="6" pattern="\d{6}" required placeholder="000000" style="letter-spacing: 5px;">
+                                <div class="form-text">Check your inbox (and spam folder) for the code.</div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">Verify Account</button>
+                                <a href="{% url 'users:resend_verification' %}" class="btn btn-link">Didn't receive a code? Resend</a>
+                            </div>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

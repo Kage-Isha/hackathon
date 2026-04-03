@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Medical Record Available - Hospital Appointment System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #6f42c1;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+        }
+        .medical-record {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #6f42c1;
+        }
+        .footer {
+            background: #343a40;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Hospital Appointment System</h1>
+        <p>Medical Record Available</p>
+    </div>
+    
+    <div class="content">
+        <h2>Dear {{ patient.user.get_full_name|default:patient.user.username }},</h2>
+        
+        <p>Your medical record from your recent appointment is now available. Here are the details:</p>
+        
+        <div class="medical-record">
+            <h3>Medical Record Information</h3>
+            <p><strong>Doctor:</strong> Dr. {{ doctor.user.get_full_name }}</p>
+            <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+            <p><strong>Appointment Date:</strong> {{ appointment.appointment_date }}</p>
+            <p><strong>Record Created:</strong> {{ medical_record.created_at|date:"F d, Y" }}</p>
+        </div>
+        
+        {% if medical_record.diagnosis %}
+        <div class="medical-record">
+            <h4>Diagnosis</h4>
+            <p>{{ medical_record.diagnosis }}</p>
+        </div>
+        {% endif %}
+        
+        {% if medical_record.prescription %}
+        <div class="medical-record">
+            <h4>Prescription</h4>
+            <p>{{ medical_record.prescription|linebreaks }}</p>
+        </div>
+        {% endif %}
+        
+        {% if medical_record.tests_recommended %}
+        <div class="medical-record">
+            <h4>Recommended Tests</h4>
+            <p>{{ medical_record.tests_recommended|linebreaks }}</p>
+        </div>
+        {% endif %}
+        
+        {% if medical_record.follow_up_date %}
+        <div class="medical-record">
+            <h4>Follow-up Information</h4>
+            <p><strong>Follow-up Date:</strong> {{ medical_record.follow_up_date }}</p>
+            {% if medical_record.follow_up_notes %}
+            <p><strong>Follow-up Notes:</strong> {{ medical_record.follow_up_notes }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <p><strong>Important Information:</strong></p>
+        <ul>
+            <li>Keep this medical record for your future reference</li>
+            <li>Follow the prescribed medications as directed</li>
+            <li>Complete any recommended tests on time</li>
+            <li>If you have any questions about your treatment, please contact us</li>
+        </ul>
+        
+        <p>You can view your complete medical history by logging into your patient dashboard.</p>
+        
+        <p>We wish you a speedy recovery and good health!</p>
+    </div>
+    
+    <div class="footer">
+        <p>&copy; 2024 Hospital Appointment System. All rights reserved.</p>
+        <p>This is an automated message, please do not reply to this email.</p>
+        <p>For support, contact: support@hospital.com | Phone: 01-1234567</p>
+    </div>
+</body>
+</html>

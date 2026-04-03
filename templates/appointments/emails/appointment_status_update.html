@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Appointment Status Update - Hospital Appointment System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #17a2b8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px 5px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+        }
+        .appointment-details {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: white;
+        }
+        .status-scheduled { background-color: #ffc107; color: #000; }
+        .status-confirmed { background-color: #17a2b8; }
+        .status-completed { background-color: #28a745; }
+        .status-cancelled { background-color: #dc3545; }
+        .status-in_progress { background-color: #6f42c1; }
+        .status-no_show { background-color: #6c757d; }
+        .footer {
+            background: #343a40;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 5px 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏥 Hospital Appointment System</h1>
+        <p>Appointment Status Update</p>
+    </div>
+    
+    <div class="content">
+        <h2>Dear {{ patient.user.get_full_name|default:patient.user.username }},</h2>
+        
+        <p>Your appointment status has been updated. Here are the details:</p>
+        
+        <div class="appointment-details">
+            <h3>Appointment Details</h3>
+            <p><strong>Doctor:</strong> Dr. {{ doctor.user.get_full_name }}</p>
+            <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+            <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+            <p><strong>Time:</strong> {{ appointment.start_time }} - {{ appointment.end_time }}</p>
+            <p><strong>Previous Status:</strong> <span class="status-badge status-{{ old_status|lower }}">{{ old_status }}</span></p>
+            <p><strong>Current Status:</strong> <span class="status-badge status-{{ new_status|lower }}">{{ new_status }}</span></p>
+        </div>
+        
+        <p><strong>{{ status_message }}</strong></p>
+        
+        {% if new_status == 'CONFIRMED' %}
+        <p>Your appointment has been confirmed. Please arrive 15 minutes before your scheduled time.</p>
+        {% elif new_status == 'CANCELLED' %}
+        <p>Your appointment has been cancelled. If you didn't request this cancellation, please contact us immediately.</p>
+        {% elif new_status == 'COMPLETED' %}
+        <p>Your appointment has been completed. Thank you for visiting our hospital. Your medical records will be available shortly.</p>
+        {% elif new_status == 'IN_PROGRESS' %}
+        <p>Your appointment is currently in progress. The doctor will see you shortly.</p>
+        {% elif new_status == 'NO_SHOW' %}
+        <p>You missed your scheduled appointment. If this was an emergency or unavoidable circumstance, please contact us.</p>
+        {% endif %}
+        
+        <p>If you have any questions or need assistance, please don't hesitate to contact our helpline.</p>
+    </div>
+    
+    <div class="footer">
+        <p>&copy; 2024 Hospital Appointment System. All rights reserved.</p>
+        <p>This is an automated message, please do not reply to this email.</p>
+        <p>For support, contact: support@hospital.com | Phone: 01-1234567</p>
+    </div>
+</body>
+</html>

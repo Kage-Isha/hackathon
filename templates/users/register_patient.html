@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Registration - Hospital Appointment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">Patient Registration</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="registrationForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Account Information</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                <div class="form-control bg-light">
+                                    <small class="text-muted">Username will be automatically generated from your name initials (e.g., SM0001)</small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                                {{ form.email.errors }}
+                                {{ form.email }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                                {{ form.first_name.errors }}
+                                {{ form.first_name }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                                {{ form.last_name.errors }}
+                                {{ form.last_name }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.phone.id_for_label }}" class="form-label">Phone</label>
+                                {{ form.phone.errors }}
+                                {{ form.phone }}
+                                <div class="form-text">Must be 10 digits starting with 98 or 97.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                                {{ form.password1.errors }}
+                                {{ form.password1 }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                                {{ form.password2.errors }}
+                                {{ form.password2 }}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Personal Information</h5>
+                            <div class="mb-3">
+                                <label for="{{ form.date_of_birth.id_for_label }}" class="form-label">Date of Birth</label>
+                                {{ form.date_of_birth.errors }}
+                                {{ form.date_of_birth }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.gender.id_for_label }}" class="form-label">Gender</label>
+                                {{ form.gender.errors }}
+                                {{ form.gender }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.address.id_for_label }}" class="form-label">Address</label>
+                                {{ form.address.errors }}
+                                {{ form.address }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">Emergency Contact Name</label>
+                                {{ form.emergency_contact_name.errors }}
+                                {{ form.emergency_contact_name }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.emergency_contact_phone.id_for_label }}" class="form-label">Emergency Contact Phone</label>
+                                {{ form.emergency_contact_phone.errors }}
+                                {{ form.emergency_contact_phone }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.blood_group.id_for_label }}" class="form-label">Blood Group</label>
+                                {{ form.blood_group.errors }}
+                                {{ form.blood_group }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.medical_history.id_for_label }}" class="form-label">Medical History</label>
+                                {{ form.medical_history.errors }}
+                                {{ form.medical_history }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ form.allergies.id_for_label }}" class="form-label">Allergies</label>
+                                {{ form.allergies.errors }}
+                                {{ form.allergies }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'users:login' %}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('id_email');
+    if (emailInput) {
+        emailInput.addEventListener('blur', function() {
+            const email = this.value;
+            if (email) {
+                fetch(`/users/check-email/?email=${encodeURIComponent(email)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.available) {
+                            this.setCustomValidity('This email is already registered.');
+                            this.reportValidity();
+                        } else {
+                            this.setCustomValidity('');
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

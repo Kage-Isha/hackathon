@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment History - Hospital Appointment System{% endblock %}
+
+{% block extra_css %}
+<style>
+.history-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.appointment-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+    transition: transform 0.3s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-3px);
+}
+
+.status-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-scheduled { background: #ffc107; color: #000; }
+.status-confirmed { background: #17a2b8; color: white; }
+.status-completed { background: #28a745; color: white; }
+.status-cancelled { background: #dc3545; color: white; }
+.status-in_progress { background: #6f42c1; color: white; }
+.status-no_show { background: #6c757d; color: white; }
+
+.invoice-card {
+    border-left: 4px solid #28a745;
+}
+
+.print-btn {
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+}
+
+.print-btn:hover {
+    background: #5a6268;
+    color: white;
+}
+
+.filter-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.tab-navigation {
+    border-bottom: 2px solid #e9ecef;
+    margin-bottom: 2rem;
+}
+
+.tab-navigation .nav-link {
+    border: none;
+    color: #6c757d;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 10px 10px 0 0;
+}
+
+.tab-navigation .nav-link.active {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.doctor-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="history-header">
+        <h1><i class="fas fa-history me-2"></i>My Medical History</h1>
+        <p class="lead">View your complete appointment history and invoices</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tab-navigation">
+        <ul class="nav nav-tabs" id="historyTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="appointments-tab" data-bs-toggle="tab" 
+                        data-bs-target="#appointments" type="button" role="tab">
+                    <i class="fas fa-calendar-alt me-2"></i>Appointments ({{ appointments.count }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="invoices-tab" data-bs-toggle="tab" 
+                        data-bs-target="#invoices" type="button" role="tab">
+                    <i class="fas fa-file-invoice me-2"></i>Invoices ({{ invoices.count }})
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="historyTabContent">
+        <!-- Appointments Tab -->
+        <div class="tab-pane fade show active" id="appointments" role="tabpanel">
+            {% if appointments %}
+                {% for appointment in appointments %}
+                    <div class="card appointment-card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="doctor-avatar me-3">
+                                            {{ appointment.doctor.user.first_name.0 }}{{ appointment.doctor.user.last_name.0 }}
+                                        </div>
+                                        <div>
+                                            <h5 class="card-title mb-0">Dr. {{ appointment.doctor.user.get_full_name }}</h5>
+                                            <p class="text-muted mb-0">{{ appointment.doctor.specialization }}</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <i class="fas fa-calendar me-2"></i>
+                                                <strong>Date:</strong> {{ appointment.appointment_date|date:"F d, Y" }}
+                                            </p>
+                                            <p class="mb-2">
+                                                <i class="fas fa-clock me-2"></i>
+                                                <strong>Time:</strong> {{ appointment.start_time }} - {{ appointment.end_time }}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <span class="status-badge status-{{ appointment.status }}">
+                                                    {{ appointment.get_status_display }}
+                                                </span>
+                                            </p>
+                                            <p class="mb-2">
+                                                <i class="fas fa-money-bill me-2"></i>
+                                                <strong>Fee:</strong> Rs. {{ appointment.doctor.consultation_fee }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    
+                                    {% if appointment.symptoms %}
+                                        <p class="mb-2">
+                                            <i class="fas fa-notes-medical me-2"></i>
+                                            <strong>Symptoms:</strong> {{ appointment.symptoms|truncatewords:10 }}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    {% if appointment.medical_record %}
+                                        <div class="alert alert-info mt-3">
+                                            <i class="fas fa-file-medical me-2"></i>
+                                            <strong>Medical Record Available</strong>
+                                            <br>
+                                            <small>Diagnosis: {{ appointment.medical_record.diagnosis|truncatewords:15 }}</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 text-end">
+                                    <div class="d-flex flex-column gap-2">
+                                        <a href="{% url 'appointments:appointment_detail' appointment.pk %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </a>
+                                        
+                                        {% if appointment.status == 'COMPLETED' %}
+                                            {% if not appointment.review.all %}
+                                                <a href="{% url 'appointments:create_review' appointment.doctor.pk %}" 
+                                                   class="btn btn-outline-warning btn-sm">
+                                                    <i class="fas fa-star"></i> Add Review
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                        
+                                        {% if appointment.status == 'SCHEDULED' or appointment.status == 'CONFIRMED' %}
+                                            {% if appointment.is_reschedulable %}
+                                                <a href="{% url 'appointments:reschedule_appointment' appointment.pk %}" 
+                                                   class="btn btn-outline-info btn-sm">
+                                                    <i class="fas fa-calendar-alt"></i> Reschedule
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h3 class="mt-3">No Appointments Found</h3>
+                    <p class="text-muted">You haven't made any appointments yet.</p>
+                    <a href="{% url 'appointments:doctor_list' %}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Find Doctors
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Invoices Tab -->
+        <div class="tab-pane fade" id="invoices" role="tabpanel">
+            {% if invoices %}
+                {% for invoice in invoices %}
+                    <div class="card invoice-card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-file-invoice me-2"></i>
+                                        {{ invoice.invoice_number }}
+                                    </h5>
+                                    <p class="text-muted mb-2">
+                                        <strong>Appointment:</strong> {{ invoice.appointment.appointment_date|date:"F d, Y" }} with Dr. {{ invoice.appointment.doctor.user.get_full_name }}
+                                    </p>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p class="mb-2">
+                                                <i class="fas fa-stethoscope me-2"></i>
+                                                <strong>Consultation:</strong> Rs. {{ invoice.consultation_fee }}
+                                            </p>
+                                            {% if invoice.additional_charges > 0 %}
+                                                <p class="mb-2">
+                                                    <i class="fas fa-plus me-2"></i>
+                                                    <strong>Additional:</strong> Rs. {{ invoice.additional_charges }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            {% if invoice.discount_amount > 0 %}
+                                                <p class="mb-2">
+                                                    <i class="fas fa-tag me-2"></i>
+                                                    <strong>Discount:</strong> Rs. {{ invoice.discount_amount }}
+                                                </p>
+                                            {% endif %}
+                                            <p class="mb-2">
+                                                <i class="fas fa-calculator me-2"></i>
+                                                <strong>Total:</strong> 
+                                                <span class="fs-5 text-success">Rs. {{ invoice.total_amount }}</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 text-end">
+                                    <div class="mb-3">
+                                        <span class="status-badge status-{{ invoice.payment_status.lower }}">
+                                            {{ invoice.get_payment_status_display }}
+                                        </span>
+                                    </div>
+                                    {% if invoice.payment_method %}
+                                        <p class="mb-2">
+                                            <i class="fas fa-credit-card me-2"></i>
+                                            {{ invoice.get_payment_method_display }}
+                                        </p>
+                                    {% endif %}
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a href="{% url 'appointments:appointment_detail' invoice.appointment.pk %}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-file-invoice" style="font-size: 4rem; color: #6c757d;"></i>
+                    <h3 class="mt-3">No Invoices Found</h3>
+                    <p class="text-muted">You don't have any invoices yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+</script>
+{% endblock %}

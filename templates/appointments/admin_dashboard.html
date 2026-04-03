@@ -1,0 +1,252 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Dashboard - Hospital Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.recent-activities {
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    transition: all 0.3s ease;
+}
+
+.activity-item:hover {
+    transform: translateX(5px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="dashboard-header">
+    <div class="row align-items-center">
+        <div class="col-md-12">
+            <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+            <p class="lead mb-0">Hospital Management Overview</p>
+        </div>
+    </div>
+</div>
+
+<!-- Key Statistics -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-icon doctors">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div class="stat-number">{{ total_doctors }}</div>
+                <div class="stat-label">Total Doctors</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>{{ active_doctors }} Active
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-icon patients">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number">{{ total_patients }}</div>
+                <div class="stat-label">Total Patients</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up me-1"></i>Registered
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-icon appointments">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-number">{{ total_appointments }}</div>
+                <div class="stat-label">Total Appointments</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-clock me-1"></i>{{ pending_appointments }} Pending
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-body">
+                <div class="stat-icon today">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <div class="stat-number">{{ today_appointments }}</div>
+                <div class="stat-label">Today's Appointments</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-check me-1"></i>Scheduled
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Appointment Status Overview -->
+    <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h5 class="chart-title"><i class="fas fa-chart-pie me-2"></i>Appointment Status</h5>
+            </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><i class="fas fa-circle text-warning me-2"></i>Scheduled</span>
+                    <span class="badge bg-warning">{{ appointment_stats.scheduled }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><i class="fas fa-circle text-info me-2"></i>Confirmed</span>
+                    <span class="badge bg-info">{{ appointment_stats.confirmed }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><i class="fas fa-circle text-primary me-2"></i>In Progress</span>
+                    <span class="badge bg-primary">{{ appointment_stats.in_progress }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><i class="fas fa-circle text-success me-2"></i>Completed</span>
+                    <span class="badge bg-success">{{ appointment_stats.completed }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span><i class="fas fa-circle text-danger me-2"></i>Cancelled</span>
+                    <span class="badge bg-danger">{{ appointment_stats.cancelled }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-circle text-secondary me-2"></i>No Show</span>
+                    <span class="badge bg-secondary">{{ appointment_stats.no_show }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="col-lg-8 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h5 class="chart-title"><i class="fas fa-info-circle me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Active Doctors</span>
+                        <span class="badge bg-primary">{{ active_doctors }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Today's Appointments</span>
+                        <span class="badge bg-success">{{ today_appointments }}</span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Pending Appointments</span>
+                        <span class="badge bg-warning">{{ pending_appointments }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Completed Appointments</span>
+                        <span class="badge bg-info">{{ completed_appointments }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Quick Actions -->
+    <div class="col-12 mb-4">
+        <div class="chart-container">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'appointments:admin_create_appointment' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-calendar-plus me-2"></i>
+                            Create Appointment for Patient
+                        </a>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <a href="{% url 'appointments:appointment_list' %}" class="btn btn-info btn-lg w-100">
+                            <i class="fas fa-list me-2"></i>
+                            View All Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Activities -->
+    <div class="col-12 mb-4">
+        <div class="chart-container">
+            <div class="chart-header">
+                <h5 class="chart-title"><i class="fas fa-clock me-2"></i>Recent Appointments</h5>
+            </div>
+            <div class="recent-activities">
+                {% for appointment in recent_appointments %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">
+                            {{ appointment.patient.user.get_full_name }} 
+                            {% if appointment.doctor %}
+                                with Dr. {{ appointment.doctor.user.get_full_name }}
+                            {% else %}
+                                <span class="text-warning">(Unassigned)</span>
+                            {% endif %}
+                        </div>
+                        <div class="activity-time">
+                            {{ appointment.appointment_date|date:"F d, Y" }} at {{ appointment.appointment_time }}
+                            <span class="status-badge status-{{ appointment.status }} ms-2">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="activity-actions">
+                        {% if not appointment.doctor %}
+                            <a href="{% url 'appointments:assign_doctor' appointment.pk %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-user-md"></i> Assign Doctor
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'appointments:appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent appointments</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

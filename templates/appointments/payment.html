@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Payment</li>
+                </ol>
+            </nav>
+
+            <!-- Payment Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Complete Your Payment
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    {% if appointment %}
+                        <!-- Appointment Summary -->
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <h6 class="text-muted mb-3">Appointment Details</h6>
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+                                                <p><strong>Time:</strong> {{ appointment.appointment_time }} - {{ appointment.end_time }}</p>
+                                                <p><strong>Patient:</strong> {{ appointment.patient.user.get_full_name }}</p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>Doctor:</strong> 
+                                                    {% if appointment.doctor %}
+                                                        Dr. {{ appointment.doctor.user.get_full_name }}
+                                                    {% else %}
+                                                        <span class="text-muted">To be assigned by admin</span>
+                                                    {% endif %}
+                                                </p>
+                                                <p><strong>Department:</strong> 
+                                                    {% if appointment.department %}
+                                                        {{ appointment.department.name }}
+                                                    {% else %}
+                                                        <span class="text-muted">To be assigned by admin</span>
+                                                    {% endif %}
+                                                </p>
+                                                <p><strong>Reason:</strong> {{ appointment.reason_for_visit|default:"Not specified" }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6 class="text-muted mb-3">Payment Summary</h6>
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h3 class="mb-2">Rs. {{ amount }}</h3>
+                                        <p class="mb-0">Consultation Fee</p>
+                                        {% if not appointment.doctor %}
+                                            <small>Default fee (Doctor will be assigned)</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-3">Payment Method</h6>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-8">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="me-3">
+                                                        <i class="fas fa-mobile-alt fa-2x text-primary"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="mb-1">Khalti Digital Wallet</h6>
+                                                        <p class="text-muted mb-0">Pay securely using your Khalti account</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 text-end">
+                                                <button id="pay-with-khalti" class="btn btn-success btn-lg">
+                                                    <i class="fas fa-lock me-2"></i>
+                                                    Pay Rs. {{ amount }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Important Notes -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Important Information
+                                    </h6>
+                                    <ul class="mb-0">
+                                        <li>Your appointment will be confirmed only after successful payment</li>
+                                        <li>A confirmation email will be sent to your registered email address</li>
+                                        {% if not appointment.doctor %}
+                                            <li>If a doctor charges more than Rs. 500, you will be notified for additional payment</li>
+                                            <li>You will receive an email once the admin assigns a doctor to your appointment</li>
+                                        {% endif %}
+                                        <li>Please keep your payment receipt for future reference</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-danger">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Payment Error
+                            </h6>
+                            <p class="mb-0">Unable to retrieve appointment information. Please try booking again.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Khalti Payment Modal -->
+<div class="modal fade" id="khaltiModal" tabindex="-1" aria-labelledby="khaltiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="khaltiModalLabel">
+                    <i class="fas fa-mobile-alt me-2"></i>
+                    Khalti Payment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-spinner fa-spin fa-3x text-primary"></i>
+                </div>
+                <h6>Processing Payment...</h6>
+                <p class="text-muted">Please wait while we redirect you to Khalti</p>
+                <div class="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const payButton = document.getElementById('pay-with-khalti');
+    const khaltiModal = new bootstrap.Modal(document.getElementById('khaltiModal'));
+    
+    if (payButton) {
+        payButton.addEventListener('click', function() {
+            // Show loading modal
+            khaltiModal.show();
+            
+            // Simulate redirect to Khalti (dummy implementation)
+            setTimeout(function() {
+                // For demo, we'll simulate successful payment
+                window.location.href = "{% url 'appointments:payment_verification' %}?token={{ payment_token }}";
+            }, 2000);
+        });
+    }
+});
+</script>
+{% endblock %}

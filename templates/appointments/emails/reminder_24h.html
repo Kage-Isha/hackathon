@@ -1,0 +1,33 @@
+{% extends 'users/emails/base_email.html' %}
+
+{% block content %}
+<h2>Final Appointment Reminder (24 Hours)</h2>
+<p>Hello {{ patient.user.get_full_name }},</p>
+
+<p>This is a final reminder that your appointment is scheduled for <strong>{{ appointment.appointment_date }}</strong> at <strong>{{ appointment.appointment_time }}</strong>.</p>
+
+<div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0;">
+    <p><strong>Appointment Details:</strong></p>
+    <ul>
+        <li><strong>Doctor:</strong> Dr. {{ appointment.doctor.user.get_full_name }}</li>
+        <li><strong>Department:</strong> {{ appointment.department.name|default:"General" }}</li>
+        <li><strong>Location:</strong> Main Hospital Building</li>
+        <li><strong>Reason:</strong> {{ appointment.reason_for_visit|truncatewords:20 }}</li>
+    </ul>
+</div>
+
+<p><strong>Important Policy Notice:</strong></p>
+<p>Rescheduling is no longer available as the appointment is less than 24 hours away. If you miss your appointment, you may be marked as a "No Show".</p>
+
+<div style="text-align: center; margin: 30px 0;">
+    <p>If you cannot attend, please cancel your appointment through the dashboard as soon as possible.</p>
+    <a href="{{ dashboard_url }}" style="background-color: #007bff; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        Go to Dashboard
+    </a>
+</div>
+
+<p>We look forward to seeing you!</p>
+
+<hr>
+<p><small>If you did not book this appointment, please contact our support team immediately.</small></p>
+{% endblock %}

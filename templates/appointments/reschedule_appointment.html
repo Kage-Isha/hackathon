@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reschedule Appointment - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auto-calculated {
+        background-color: #f8f9fa;
+        border-color: #6c757d;
+    }
+    .reschedule-card {
+        border-top: 5px solid #17a2b8;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_history' %}">My Medical History</a></li>
+                    <li class="breadcrumb-item active">Reschedule Appointment</li>
+                </ol>
+            </nav>
+
+            <!-- Reschedule Card -->
+            <div class="card shadow-sm reschedule-card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 text-info">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Reschedule Appointment
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Current Appointment:</strong> 
+                        Dr. {{ appointment.doctor.user.get_full_name }} on {{ appointment.appointment_date }} at {{ appointment.appointment_time }}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" id="reschedule-form">
+                        {% csrf_token %}
+                        
+                        <!-- Hidden Doctor/Department to maintain form consistency -->
+                        <div style="display:none;">
+                            {{ form.doctor }}
+                            {{ form.department }}
+                            {{ form.reason_for_visit }}
+                            {{ form.symptoms }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.appointment_date.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i> New Date
+                                </label>
+                                {{ form.appointment_date }}
+                                {% if form.appointment_date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.appointment_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.appointment_time.id_for_label }}" class="form-label">
+                                    <i class="fas fa-clock me-1"></i> New Start Time
+                                </label>
+                                {{ form.appointment_time }}
+                                {% if form.appointment_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.appointment_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.end_time.id_for_label }}" class="form-label">
+                                    <i class="fas fa-clock me-1"></i> New End Time
+                                </label>
+                                {{ form.end_time }}
+                                {% if form.end_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'appointments:appointment_history' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-info text-white">
+                                <i class="fas fa-check me-2"></i> Confirm Reschedule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Doctor's Schedule Info -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clock me-2"></i> Dr. {{ appointment.doctor.user.get_full_name }}'s Working Hours
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0 small">
+                        {% for schedule in appointment.doctor.schedules.all %}
+                            {% if schedule.is_available %}
+                                <li class="mb-1">
+                                    <strong>{{ schedule.get_day_of_week_display }}:</strong> 
+                                    {{ schedule.start_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i" }}
+                                </li>
+                            {% endif %}
+                        {% empty %}
+                            <li class="text-muted">No schedule information available.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fields = ['appointment_date', 'appointment_time', 'end_time'];
+    fields.forEach(fieldName => {
+        const field = document.getElementById(`id_${fieldName}`);
+        if (field) {
+            field.classList.add('form-control');
+            if (fieldName === 'appointment_date') {
+                field.type = 'date';
+                field.min = '{{ today_date }}';
+            } else {
+                field.type = 'time';
+                if (fieldName === 'end_time') {
+                    field.classList.add('auto-calculated');
+                    field.setAttribute('readonly', true);
+                }
+            }
+        }
+    });
+
+    // Auto-calculate end time (mirroring book_appointment logic)
+    const startTimeField = document.getElementById('id_appointment_time');
+    const endTimeField = document.getElementById('id_end_time');
+    
+    startTimeField.addEventListener('change', function() {
+        if (this.value) {
+            const [hours, minutes] = this.value.split(':').map(Number);
+            const startDateTime = new Date();
+            startDateTime.setHours(hours, minutes, 0, 0);
+            
+            const endDateTime = new Date(startDateTime);
+            endDateTime.setHours(endDateTime.getHours() + 2);
+            
+            // Format HH:MM
+            const endHours = endDateTime.getHours().toString().padStart(2, '0');
+            const endMinutes = endDateTime.getMinutes().toString().padStart(2, '0');
+            endTimeField.value = `${endHours}:${endMinutes}`;
+        }
+    });
+
+    // Allow manual editing of end time on focus
+    endTimeField.addEventListener('focus', function() {
+        this.removeAttribute('readonly');
+        this.classList.remove('auto-calculated');
+    });
+});
+</script>
+{% endblock %}

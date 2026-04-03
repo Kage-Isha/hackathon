@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Doctor Registration - Hospital Appointment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">Doctor Registration</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="registrationForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Account Information</h5>
+                            {{ form.username|crispy }}
+                            {{ form.email|crispy }}
+                            {{ form.first_name|crispy }}
+                            {{ form.last_name|crispy }}
+                            {{ form.phone|crispy }}
+                            {{ form.password1|crispy }}
+                            {{ form.password2|crispy }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Professional Information</h5>
+                            {{ form.license_number|crispy }}
+                            {{ form.specialization|crispy }}
+                            {{ form.qualification|crispy }}
+                            {{ form.experience_years|crispy }}
+                            {{ form.consultation_fee|crispy }}
+                            {{ form.gender|crispy }}
+                            {{ form.bio|crispy }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'users:login' %}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('id_email').addEventListener('blur', function() {
+    const email = this.value;
+    if (email) {
+        fetch(`/users/check-email/?email=${encodeURIComponent(email)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.available) {
+                    this.setCustomValidity('This email is already registered.');
+                    this.reportValidity();
+                } else {
+                    this.setCustomValidity('');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+});
+</script>
+{% endblock %}

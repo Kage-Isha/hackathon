@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reschedule Appointment - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:landing' %}">Home</a></li>
+                    <li class="breadcrumb-item active">Reschedule Appointment</li>
+                </ol>
+            </nav>
+
+            <!-- Reschedule Appointment Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exchange-alt me-2"></i>
+                        Reschedule / Transfer Appointment
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <p class="mb-0"><i class="fas fa-info-circle me-2"></i> 
+                        You are rescheduling your appointment currently set for <strong>{{ appointment.appointment_date }}</strong> at <strong>{{ appointment.appointment_time }}</strong>.
+                        </p>
+                        <small class="text-muted">Note: Rescheduling is only permitted until 24 hours before the original appointment time.</small>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.doctor.id_for_label }}" class="form-label">Doctor</label>
+                                    {{ form.doctor }}
+                                    {% if form.doctor.errors %}<div class="text-danger small">{{ form.doctor.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.department.id_for_label }}" class="form-label">Department</label>
+                                    {{ form.department }}
+                                    {% if form.department.errors %}<div class="text-danger small">{{ form.department.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.appointment_date.id_for_label }}" class="form-label">New Date</label>
+                                    {{ form.appointment_date }}
+                                    {% if form.appointment_date.errors %}<div class="text-danger small">{{ form.appointment_date.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.appointment_time.id_for_label }}" class="form-label">New Start Time</label>
+                                    {{ form.appointment_time }}
+                                    {% if form.appointment_time.errors %}<div class="text-danger small">{{ form.appointment_time.errors.0 }}</div>{% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.end_time.id_for_label }}" class="form-label">New End Time</label>
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}<div class="text-danger small">{{ form.end_time.errors.0 }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.symptoms.id_for_label }}" class="form-label">Symptoms / Notes (Optional)</label>
+                            {{ form.symptoms }}
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'appointments:landing' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning">Confirm Reschedule</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Basic form styling
+    const fields = ['doctor', 'department', 'appointment_date', 'appointment_time', 'end_time', 'symptoms'];
+    fields.forEach(f => {
+        const el = document.getElementById(`id_${f}`);
+        if (el) {
+            el.classList.add('form-control');
+            if (f === 'appointment_date') {
+                el.type = 'date';
+                el.min = '{{ today_date }}';
+            }
+            if (f === 'appointment_time' || f === 'end_time') {
+                el.type = 'time';
+            }
+        }
+    });
+
+    // Auto-calculate end time logic (simplified version of book_appointment.html)
+    const startEl = document.getElementById('id_appointment_time');
+    const endEl = document.getElementById('id_end_time');
+    
+    if (startEl && endEl) {
+        startEl.addEventListener('change', function() {
+            if (this.value) {
+                const [h, m] = this.value.split(':').map(Number);
+                let endH = h + 2;
+                if (endH > 17) endH = 17; // Cap at 5 PM
+                endEl.value = `${endH.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

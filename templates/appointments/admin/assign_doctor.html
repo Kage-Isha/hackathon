@@ -1,0 +1,308 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Assign Doctor - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Admin Dashboard</a></li>
+                    <li class="breadcrumb-item active">Assign Doctor</li>
+                </ol>
+            </nav>
+
+            <!-- Assign Doctor Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-md me-2"></i>
+                        Assign Doctor to Appointment
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Appointment Details -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-3">Appointment Details</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Patient:</strong> {{ appointment.patient.user.get_full_name }}</p>
+                                            <p><strong>Date:</strong> {{ appointment.appointment_date }}</p>
+                                            <p><strong>Time:</strong> {{ appointment.appointment_time }} - {{ appointment.end_time }}</p>
+                                            <p><strong>Status:</strong> 
+                                                <span class="badge bg-{{ appointment.status|yesno:'success,warning,info,primary,secondary,danger' }}">
+                                                    {{ appointment.get_status_display }}
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Email:</strong> {{ appointment.patient.user.email }}</p>
+                                            <p><strong>Phone:</strong> {{ appointment.patient.user.phone|default:'Not provided' }}</p>
+                                            <p><strong>Reason:</strong> {{ appointment.reason_for_visit|default:'Not specified' }}</p>
+                                            <p><strong>Symptoms:</strong> {{ appointment.symptoms|truncatewords:20 }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assignment Form -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="appointment_date" value="{{ appointment.appointment_date|date:'Y-m-d' }}">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="doctor" class="form-label">
+                                        <i class="fas fa-user-md me-1"></i> Select Doctor
+                                    </label>
+                                    <select name="doctor" id="doctor" class="form-select" required>
+                                        <option value="">Choose a doctor...</option>
+                                        {% for doctor in doctors %}
+                                            <option value="{{ doctor.id }}">
+                                                Dr. {{ doctor.user.get_full_name }} - {{ doctor.specialization }} (Fee: Rs. {{ doctor.consultation_fee }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="department" class="form-label">
+                                        <i class="fas fa-hospital me-1"></i> Select Department
+                                    </label>
+                                    <select name="department" id="department" class="form-select" required>
+                                        <option value="">Choose a department...</option>
+                                        {% for department in departments %}
+                                            <option value="{{ department.id }}">{{ department.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Time Fields -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="appointment_time" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> Start Time (Auto-filled from Schedule)
+                                    </label>
+                                    <input type="time" name="appointment_time" id="appointment_time" class="form-control" readonly>
+                                    <small class="text-muted">Will be auto-filled from doctor's schedule</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="end_time" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> End Time (Auto-filled from Schedule)
+                                    </label>
+                                    <input type="time" name="end_time" id="end_time" class="form-control" readonly>
+                                    <small class="text-muted">Will be auto-filled from doctor's schedule</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Schedule Information -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="schedule-info">
+                                <!-- Schedule info will be populated by JavaScript -->
+                                    </h6>
+                                    <p class="mb-2">
+                                        <strong>Current Payment:</strong> Rs. 500 (paid by patient)
+                                    </p>
+                                    <p class="mb-0">
+                                        <strong>Note:</strong> If the selected doctor's fee is more than Rs. 500, 
+                                        the patient will be notified about the additional payment required.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'appointments:admin_dashboard' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-check me-2"></i> Assign Doctor & Send Notification
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const doctorSelect = document.getElementById('doctor');
+    const departmentSelect = document.getElementById('department');
+    const startTimeField = document.getElementById('appointment_time');
+    const endTimeField = document.getElementById('end_time');
+    
+    // Function to fetch doctor details and populate fields
+    function fetchDoctorDetails(doctorId) {
+        console.log('Fetching details for doctor ID:', doctorId);
+        
+        if (!doctorId) {
+            // Reset fields if no doctor selected
+            departmentSelect.value = '';
+            startTimeField.value = '';
+            endTimeField.value = '';
+            resetPaymentInfo();
+            return;
+        }
+        
+        fetch(`/appointments/api/doctor-details/?doctor_id=${doctorId}`)
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Received data:', data);
+                if (data.success) {
+                    const doctor = data.doctor;
+                    
+                    // Auto-select department
+                    if (doctor.department) {
+                        console.log('Setting department to:', doctor.department.id);
+                        departmentSelect.value = doctor.department.id;
+                    }
+                    
+                    // Auto-populate time fields based on schedule
+                    if (doctor.schedules && doctor.schedules.length > 0) {
+                        // Use the first available schedule (you could enhance this to select based on day of week)
+                        const schedule = doctor.schedules[0];
+                        console.log('Setting times from schedule:', schedule);
+                        
+                        startTimeField.value = schedule.start_time;
+                        endTimeField.value = schedule.end_time;
+                        
+                        // Show schedule info
+                        showScheduleInfo(schedule);
+                    }
+                    
+                    // Update payment information
+                    updatePaymentInfo(doctor.consultation_fee);
+                    
+                    // Show doctor details
+                    showDoctorDetails(doctor);
+                } else {
+                    console.error('Error:', data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching doctor details:', error);
+            });
+    }
+    
+    function showScheduleInfo(schedule) {
+        const scheduleInfo = document.querySelector('.schedule-info');
+        if (scheduleInfo) {
+            scheduleInfo.innerHTML = `
+                <div class="alert alert-info mb-3">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-clock me-2"></i>
+                        Schedule Information
+                    </h6>
+                    <p class="mb-2">
+                        <strong>Available Hours:</strong> ${schedule.day_of_week}: ${schedule.start_time} - ${schedule.end_time}
+                    </p>
+                    <p class="mb-0 text-muted">
+                        <small>Time fields have been auto-filled based on doctor's schedule</small>
+                    </p>
+                </div>
+            `;
+        }
+    }
+    
+    function resetPaymentInfo() {
+        const paymentInfo = document.querySelector('.payment-info');
+        if (paymentInfo) {
+            paymentInfo.innerHTML = `
+                <h6 class="alert-heading">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Payment Information
+                </h6>
+                <p class="mb-2">
+                    <strong>Current Payment:</strong> Rs. 500 (paid by patient)
+                </p>
+                <p class="mb-0">
+                    <strong>Note:</strong> Additional payment will be calculated based on doctor's fee
+                </p>
+            `;
+        }
+    }
+    
+    function updatePaymentInfo(consultationFee) {
+        const paymentInfo = document.querySelector('.payment-info');
+        if (paymentInfo) {
+            const currentPayment = 500;
+            const additionalAmount = Math.max(0, parseFloat(consultationFee) - currentPayment);
+            
+            let paymentHTML = `
+                <h6 class="alert-heading">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Payment Information
+                </h6>
+                <p class="mb-2">
+                    <strong>Current Payment:</strong> Rs. 500 (paid by patient)
+                </p>
+                <p class="mb-2">
+                    <strong>Doctor's Fee:</strong> Rs. ${consultationFee}
+                </p>
+            `;
+            
+            if (additionalAmount > 0) {
+                paymentHTML += `
+                    <p class="mb-2">
+                        <strong>Additional Payment Required:</strong> Rs. ${additionalAmount}
+                    </p>
+                    <p class="mb-0 text-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Patient will need to pay additional amount
+                    </p>
+                `;
+            } else {
+                paymentHTML += `
+                    <p class="mb-0 text-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        No additional payment required
+                    </p>
+                `;
+            }
+            
+            paymentInfo.innerHTML = paymentHTML;
+        }
+    }
+    
+    function showDoctorDetails(doctor) {
+        console.log('Selected doctor:', doctor);
+    }
+    
+    // Event listener for doctor selection
+    if (doctorSelect) {
+        doctorSelect.addEventListener('change', function() {
+            console.log('Doctor selection changed to:', this.value);
+            fetchDoctorDetails(this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

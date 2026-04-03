@@ -1,0 +1,629 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Appointment - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auto-calculated {
+        background-color: #f8f9fa;
+        border-color: #6c757d;
+    }
+    .time-warning {
+        animation: fadeIn 0.3s ease-in;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                                        <li class="breadcrumb-item active">Book Appointment</li>
+                </ol>
+            </nav>
+
+            <!-- Book Appointment Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i>
+                        Book New Appointment
+                    </h5>
+                </div>
+                
+                <div class="card-body">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" id="appointment-booking-form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Left Column -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.doctor.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user-md me-1"></i> Doctor
+                                        <small class="text-muted">(Optional - Admin will assign if not selected)</small>
+                                    </label>
+                                    {{ form.doctor }}
+                                    {% if form.doctor.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.doctor.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.department.id_for_label }}" class="form-label">
+                                        <i class="fas fa-hospital me-1"></i> Department
+                                        <small class="text-muted">(Optional - Admin will assign if not selected)</small>
+                                    </label>
+                                    {{ form.department }}
+                                    {% if form.department.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.department.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.appointment_date.id_for_label }}" class="form-label">
+                                        <i class="fas fa-calendar me-1"></i> Appointment Date
+                                    </label>
+                                    {{ form.appointment_date }}
+                                    {% if form.appointment_date.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.appointment_date.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.appointment_time.id_for_label }}" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> Start Time
+                                        <small class="text-muted">(Between 9:00 AM and 4:00 PM)</small>
+                                    </label>
+                                    {{ form.appointment_time }}
+                                    <div class="form-text">
+                                        <small id="start-time-help">Please select a start time between 9:00 AM and 4:00 PM.</small>
+                                    </div>
+                                    {% if form.appointment_time.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.appointment_time.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.end_time.id_for_label }}" class="form-label">
+                                        <i class="fas fa-clock me-1"></i> End Time
+                                        <small class="text-muted">(Auto-calculated as 2 hours after start time, between 10:00 AM and 5:00 PM)</small>
+                                    </label>
+                                    {{ form.end_time }}
+                                    <div class="form-text">
+                                        <small id="end-time-help">End time is automatically set when you select a start time. Must be between 10:00 AM and 5:00 PM.</small>
+                                    </div>
+                                    {% if form.end_time.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.end_time.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Reason and Symptoms -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="{{ form.reason_for_visit.id_for_label }}" class="form-label">
+                                        <i class="fas fa-notes-medical me-1"></i> Reason for Visit
+                                    </label>
+                                    {{ form.reason_for_visit }}
+                                    {% if form.reason_for_visit.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.reason_for_visit.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.symptoms.id_for_label }}" class="form-label">
+                                        <i class="fas fa-stethoscope me-1"></i> Symptoms (Optional)
+                                    </label>
+                                    {{ form.symptoms }}
+                                    {% if form.symptoms.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {{ form.symptoms.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{% url 'appointments:dashboard' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i> Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-check me-2"></i> Book Appointment
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i> Booking Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Important Notes:</h6>
+                            <ul class="small">
+                                <li><strong>Appointment date cannot be in the past</strong></li>
+                                <li><strong>Doctor and Department are optional</strong> - Admin will assign them if not selected</li>
+                                <li><strong>Start time must be between 9:00 AM and 4:00 PM</strong></li>
+                                <li><strong>End time is automatically set to 2 hours after start time</strong></li>
+                                <li><strong>End time must be between 10:00 AM and 5:00 PM</strong></li>
+                                <li>Start times after 3:00 PM will have end time capped at 5:00 PM</li>
+                                <li>Start times before 8:00 AM will not allow for 2-hour appointments</li>
+                                <li>Provide a clear reason for your visit</li>
+                                <li>You can optionally describe your symptoms</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">What happens next?</h6>
+                            <ul class="small">
+                                <li>Your appointment request will be sent to the doctor</li>
+                                <li>You'll receive a confirmation email</li>
+                                <li>You can view your appointment in the dashboard</li>
+                                <li>You can reschedule if needed</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add Bootstrap classes to form fields
+    const fields = ['doctor', 'department', 'appointment_date', 'appointment_time', 'end_time', 'reason_for_visit', 'symptoms'];
+    
+    fields.forEach(fieldName => {
+        const field = document.getElementById(`id_${fieldName}`);
+        if (field) {
+            if (field.tagName === 'SELECT' || field.tagName === 'INPUT') {
+                field.classList.add('form-control');
+            } else if (field.tagName === 'TEXTAREA') {
+                field.classList.add('form-control');
+                field.rows = 3;
+            }
+            
+            // Add date picker for date field
+            if (fieldName === 'appointment_date') {
+                field.type = 'date';
+                // Set min date to today to prevent past dates
+                const today = new Date().toISOString().split('T')[0];
+                field.min = today;
+                
+                // Also set the min attribute from server-side if available
+                {% if today_date %}
+                field.min = '{{ today_date }}';
+                {% endif %}
+                
+                // Add validation for manual entry
+                field.addEventListener('change', function() {
+                    validateAppointmentDate();
+                });
+                
+                field.addEventListener('blur', function() {
+                    validateAppointmentDate();
+                });
+            }
+            
+            // Add time picker for time fields
+            if (fieldName === 'appointment_time' || fieldName === 'end_time') {
+                field.type = 'time';
+                
+                // Set time restrictions for start time (9 AM to 4 PM)
+                if (fieldName === 'appointment_time') {
+                    field.min = '09:00';
+                    field.max = '16:00';
+                }
+                
+                // Set time restrictions for end time (10 AM to 5 PM)
+                if (fieldName === 'end_time') {
+                    field.min = '10:00';
+                    field.max = '17:00';
+                }
+            }
+        }
+    });
+
+    // Function to fetch doctor details and populate fields
+        function fetchDoctorDetailsForBooking(doctorId) {
+            console.log('Fetching doctor details for booking, ID:', doctorId);
+            
+            if (!doctorId) {
+                // Reset fields if no doctor selected
+                document.getElementById('id_department').value = '';
+                return;
+            }
+            
+            fetch(`/appointments/api/doctor-details/?doctor_id=${doctorId}`)
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Received data:', data);
+                    if (data.success) {
+                        const doctor = data.doctor;
+                        
+                        // Auto-select department
+                        if (doctor.department) {
+                            const departmentSelect = document.getElementById('id_department');
+                            console.log('Setting department to:', doctor.department.id);
+                            departmentSelect.value = doctor.department.id;
+                        }
+                        
+                        // Update help text with doctor's fee
+                        updateHelpTextWithDoctorInfo(doctor);
+                    } else {
+                        console.error('Error:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching doctor details:', error);
+                });
+        }
+        
+        function updateHelpTextWithDoctorInfo(doctor) {
+            console.log('Updating help text for doctor:', doctor);
+            const helpSection = document.querySelector('.card-body .row .col-md-6 h6.text-muted');
+            if (helpSection) {
+                const currentPayment = 500;
+                const additionalAmount = Math.max(0, parseFloat(doctor.consultation_fee) - currentPayment);
+                
+                let additionalInfo = '';
+                if (additionalAmount > 0) {
+                    additionalInfo = `<br><strong>Note:</strong> Selected doctor charges Rs. ${doctor.consultation_fee}. Additional payment of Rs. ${additionalAmount} will be required.`;
+                }
+                
+                // Update the help section to include doctor fee information
+                const helpText = helpSection.nextElementSibling;
+                if (helpText && helpText.tagName === 'UL') {
+                    // Remove any existing doctor info
+                    const existingDoctorInfo = helpText.querySelector('.text-info');
+                    if (existingDoctorInfo) {
+                        existingDoctorInfo.remove();
+                    }
+                    
+                    // Add new doctor info
+                    const newLi = document.createElement('li');
+                    newLi.className = 'text-info';
+                    newLi.innerHTML = `${doctor.name} selected - Fee: Rs. ${doctor.consultation_fee}${additionalInfo}`;
+                    helpText.appendChild(newLi);
+                }
+            }
+        }
+        
+        // Add doctor selection event listener for booking form
+        const doctorSelect = document.getElementById('id_doctor');
+        if (doctorSelect) {
+            doctorSelect.addEventListener('change', function() {
+                console.log('Doctor selection changed in booking form to:', this.value);
+                fetchDoctorDetailsForBooking(this.value);
+            });
+        }
+
+        // Auto-update end time based on start time (2 hours later, but not after 5 PM)
+    const startTimeField = document.getElementById('id_appointment_time');
+    const endTimeField = document.getElementById('id_end_time');
+    
+    function calculateEndTime(startTime) {
+        if (!startTime) return '';
+        
+        // Parse start time
+        const [hours, minutes] = startTime.split(':').map(Number);
+        const startDateTime = new Date();
+        startDateTime.setHours(hours, minutes, 0, 0);
+        
+        // Add 2 hours
+        const endDateTime = new Date(startDateTime);
+        endDateTime.setHours(endDateTime.getHours() + 2);
+        
+        // Check if end time would be before 10 AM (10:00)
+        const tenAM = new Date();
+        tenAM.setHours(10, 0, 0, 0);
+        
+        if (endDateTime < tenAM) {
+            showTimeWarning('End time cannot be earlier than 10:00 AM. Please select a start time that allows for a 2-hour appointment ending at or after 10:00 AM.');
+            return '';
+        }
+        
+        // Check if end time exceeds 5 PM (17:00)
+        const fivePM = new Date();
+        fivePM.setHours(17, 0, 0, 0);
+        
+        if (endDateTime > fivePM) {
+            // If start time is after 3 PM, cap at 5 PM
+            const threePM = new Date();
+            threePM.setHours(15, 0, 0, 0);
+            
+            if (startDateTime >= threePM) {
+                // Return 5:00 PM
+                return '17:00';
+            } else {
+                // Show warning that start time must be before 3 PM
+                showTimeWarning('Start time must be before 3:00 PM to allow for a 2-hour appointment.');
+                return '';
+            }
+        }
+        
+        // Format end time as HH:MM
+        const endHours = endDateTime.getHours().toString().padStart(2, '0');
+        const endMinutes = endDateTime.getMinutes().toString().padStart(2, '0');
+        return `${endHours}:${endMinutes}`;
+    }
+    
+    function showTimeWarning(message) {
+        // Remove existing warning
+        const existingWarning = document.getElementById('time-warning');
+        if (existingWarning) {
+            existingWarning.remove();
+        }
+        
+        // Create warning message
+        const warningDiv = document.createElement('div');
+        warningDiv.id = 'time-warning';
+        warningDiv.className = 'alert alert-warning alert-dismissible fade show mt-2';
+        warningDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Insert after end time field
+        const endTimeContainer = endTimeField.closest('.mb-3');
+        endTimeContainer.appendChild(warningDiv);
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            if (warningDiv && warningDiv.parentNode) {
+                warningDiv.remove();
+            }
+        }, 5000);
+    }
+    
+    function validateAppointmentDate() {
+        const dateField = document.getElementById('id_appointment_date');
+        if (dateField && dateField.value) {
+            const selectedDate = new Date(dateField.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Set to start of day for comparison
+            
+            if (selectedDate < today) {
+                showDateWarning('Appointment date cannot be in the past. Please select today or a future date.');
+                dateField.value = '';
+                dateField.focus();
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    function showDateWarning(message) {
+        // Remove existing warning
+        const existingWarning = document.getElementById('date-warning');
+        if (existingWarning) {
+            existingWarning.remove();
+        }
+        
+        // Create warning message
+        const warningDiv = document.createElement('div');
+        warningDiv.id = 'date-warning';
+        warningDiv.className = 'alert alert-warning alert-dismissible fade show mt-2';
+        warningDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Insert after date field
+        const dateContainer = document.getElementById('id_appointment_date').closest('.mb-3');
+        dateContainer.appendChild(warningDiv);
+        
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+            if (warningDiv && warningDiv.parentNode) {
+                warningDiv.remove();
+            }
+        }, 5000);
+    }
+    
+    if (startTimeField && endTimeField) {
+        // Initially style end time field as auto-calculated
+        endTimeField.classList.add('auto-calculated');
+        endTimeField.setAttribute('readonly', true);
+        
+        // Validate start time
+        function validateStartTime() {
+            if (startTimeField.value) {
+                const minTime = '09:00';
+                const maxTime = '16:00';
+                
+                if (startTimeField.value < minTime) {
+                    showTimeWarning('Start time cannot be earlier than 9:00 AM. Please select a time between 9:00 AM and 4:00 PM.');
+                    startTimeField.value = '';
+                    startTimeField.focus();
+                    return false;
+                }
+                
+                if (startTimeField.value > maxTime) {
+                    showTimeWarning('Start time cannot be later than 4:00 PM. Please select a time between 9:00 AM and 4:00 PM.');
+                    startTimeField.value = '';
+                    startTimeField.focus();
+                    return false;
+                }
+                
+                // Update help text to show valid selection
+                const helpText = document.getElementById('start-time-help');
+                if (helpText) {
+                    helpText.textContent = `Start time set to ${startTimeField.value}. End time will be calculated automatically.`;
+                    helpText.className = 'form-text text-success';
+                }
+            }
+            return true;
+        }
+        
+        startTimeField.addEventListener('change', function() {
+            if (!validateStartTime()) {
+                return;
+            }
+            
+            const endTime = calculateEndTime(this.value);
+            if (endTime) {
+                endTimeField.value = endTime;
+                endTimeField.classList.add('auto-calculated');
+                endTimeField.setAttribute('readonly', true);
+                
+                // Update help text
+                const helpText = document.getElementById('end-time-help');
+                if (helpText) {
+                    helpText.textContent = `End time automatically calculated as ${endTime}. Must be between 10:00 AM and 5:00 PM.`;
+                    helpText.className = 'form-text text-success';
+                }
+            } else {
+                endTimeField.value = '';
+                const helpText = document.getElementById('end-time-help');
+                if (helpText) {
+                    helpText.textContent = 'Please select a start time before 3:00 PM to allow for a 2-hour appointment.';
+                    helpText.className = 'form-text text-warning';
+                }
+            }
+        });
+        
+        // Validate on input as well (for real-time feedback)
+        startTimeField.addEventListener('input', function() {
+            validateStartTime();
+        });
+        
+        // Allow manual editing but with validation
+        endTimeField.addEventListener('focus', function() {
+            this.removeAttribute('readonly');
+            this.classList.remove('auto-calculated');
+            const helpText = document.getElementById('end-time-help');
+            if (helpText) {
+                helpText.textContent = 'You can manually edit the end time, but it must be between 10:00 AM and 5:00 PM.';
+                helpText.className = 'form-text text-info';
+            }
+        });
+        
+        // Also validate end time when manually changed
+        endTimeField.addEventListener('change', function() {
+            validateEndTime();
+        });
+        
+        // Validate on input as well (for real-time feedback)
+        endTimeField.addEventListener('input', function() {
+            validateEndTime();
+        });
+        
+        function validateEndTime() {
+            if (endTimeField.value) {
+                const minTime = '10:00';
+                const fivePM = '17:00';
+                
+                if (endTimeField.value < minTime) {
+                    showTimeWarning('End time cannot be earlier than 10:00 AM. Please select a time between 10:00 AM and 5:00 PM.');
+                    endTimeField.value = '';
+                    endTimeField.focus();
+                    return false;
+                }
+                
+                if (endTimeField.value > fivePM) {
+                    showTimeWarning('End time cannot be later than 5:00 PM. Please select a time between 10:00 AM and 5:00 PM.');
+                    endTimeField.value = '';
+                    endTimeField.focus();
+                    return false;
+                }
+                
+                // Also validate against start time
+                if (startTimeField.value && endTimeField.value <= startTimeField.value) {
+                    showTimeWarning('End time must be after start time.');
+                    endTimeField.value = '';
+                    endTimeField.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+        
+        // Add form submission validation
+        const form = document.getElementById('appointment-booking-form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Validate appointment date first
+                if (!validateAppointmentDate()) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Validate start time
+                if (!validateStartTime()) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Validate end time before submission
+                if (!validateEndTime()) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // If no end time is set, calculate it from start time
+                if (startTimeField.value && !endTimeField.value) {
+                    const endTime = calculateEndTime(startTimeField.value);
+                    if (endTime) {
+                        endTimeField.value = endTime;
+                    } else {
+                        e.preventDefault();
+                        showTimeWarning('Please select a valid start time before 3:00 PM to allow for a 2-hour appointment.');
+                        return false;
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,385 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Edit Doctor Profile - Hospital Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+.edit-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-section {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #667eea;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-cancel:hover {
+    background: #5a6268;
+    color: white;
+}
+
+.btn-save {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.doctor-info {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #667eea;
+}
+
+.doctor-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-right: 1rem;
+}
+
+.required-field::after {
+    content: " *";
+    color: #dc3545;
+}
+
+.form-check {
+    margin-top: 0.5rem;
+}
+
+.form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="edit-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1><i class="fas fa-user-edit me-2"></i>Edit Doctor Profile</h1>
+                <p class="lead mb-0">Update doctor information and professional details</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="doctor-info d-flex align-items-center">
+                    <div class="doctor-avatar">
+                        {{ object.user.first_name.0 }}{{ object.user.last_name.0 }}
+                    </div>
+                    <div>
+                        <h5 class="mb-0">Dr. {{ object.user.get_full_name }}</h5>
+                        <small class="text-white-50">{{ object.specialization }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <form method="post" id="doctor-edit-form" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Professional Information -->
+        <div class="form-section">
+            <h5 class="section-title"><i class="fas fa-user-md me-2"></i>Professional Information</h5>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-4">
+                        <label for="{{ form.profile_picture.id_for_label }}" class="form-label">
+                            {{ form.profile_picture.label }}
+                        </label>
+                        {{ form.profile_picture }}
+                        {% if form.profile_picture.errors %}
+                            <div class="alert alert-danger small mt-2">
+                                {{ form.profile_picture.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="text-muted small mt-1">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Upload a professional profile picture (JPG, PNG, GIF - Max 5MB)
+                        </div>
+                        
+                        {% if object.profile_picture and object.profile_picture.url %}
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <label class="form-label fw-bold">Current Profile Picture:</label>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ object.profile_picture.url }}" alt="Profile Picture" 
+                                         class="rounded-circle me-3" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #667eea;">
+                                    <div>
+                                        <small class="text-muted">Current picture uploaded</small><br>
+                                        <small class="text-info">Check "Clear" to remove current picture, or leave blank to keep it</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.license_number.id_for_label }}" class="form-label required-field">
+                            {{ form.license_number.label }}
+                        </label>
+                        {{ form.license_number }}
+                        {% if form.license_number.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.license_number.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.specialization.id_for_label }}" class="form-label required-field">
+                            {{ form.specialization.label }}
+                        </label>
+                        {{ form.specialization }}
+                        {% if form.specialization.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.specialization.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.experience_years.id_for_label }}" class="form-label required-field">
+                            {{ form.experience_years.label }}
+                        </label>
+                        {{ form.experience_years }}
+                        {% if form.experience_years.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.experience_years.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.consultation_fee.id_for_label }}" class="form-label required-field">
+                            {{ form.consultation_fee.label }}
+                        </label>
+                        {{ form.consultation_fee }}
+                        {% if form.consultation_fee.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.consultation_fee.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.qualification.id_for_label }}" class="form-label required-field">
+                    {{ form.qualification.label }}
+                </label>
+                {{ form.qualification }}
+                {% if form.qualification.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.qualification.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.bio.id_for_label }}" class="form-label">
+                    {{ form.bio.label }}
+                </label>
+                {{ form.bio }}
+                {% if form.bio.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.bio.errors.0 }}
+                    </div>
+                {% endif %}
+                <small class="text-muted">Brief professional biography and areas of expertise</small>
+            </div>
+        </div>
+
+        <!-- Location and Contact -->
+        <div class="form-section">
+            <h5 class="section-title"><i class="fas fa-map-marker-alt me-2"></i>Location & Practice</h5>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.location.id_for_label }}" class="form-label">
+                            {{ form.location.label }}
+                        </label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.location.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.gender.id_for_label }}" class="form-label required-field">
+                            {{ form.gender.label }}
+                        </label>
+                        {{ form.gender }}
+                        {% if form.gender.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ form.gender.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="{{ form.clinic_address.id_for_label }}" class="form-label">
+                    {{ form.clinic_address.label }}
+                </label>
+                {{ form.clinic_address }}
+                {% if form.clinic_address.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ form.clinic_address.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="{{ form.is_available.name }}" 
+                       id="{{ form.is_available.id_for_label }}" 
+                       {% if form.is_available.value %}checked{% endif %}>
+                <label class="form-check-label" for="{{ form.is_available.id_for_label }}">
+                    {{ form.is_available.label }}
+                </label>
+                <small class="text-muted d-block">Uncheck if doctor is temporarily unavailable</small>
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-section">
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'appointments:doctor_detail' object.pk %}" class="btn btn-cancel">
+                    <i class="fas fa-arrow-left me-2"></i>Cancel
+                </a>
+                <div>
+                    <button type="button" class="btn btn-outline-secondary me-2" onclick="location.reload()">
+                        <i class="fas fa-redo me-2"></i>Reset
+                    </button>
+                    <button type="submit" class="btn btn-save">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add Bootstrap classes to form fields
+    const fields = ['profile_picture', 'license_number', 'specialization', 'qualification', 'experience_years', 
+                   'consultation_fee', 'gender', 'bio', 'location', 'clinic_address'];
+    
+    fields.forEach(fieldName => {
+        const field = document.getElementById(`id_${fieldName}`);
+        if (field) {
+            field.classList.add('form-control');
+        }
+    });
+
+    // Form validation feedback
+    const form = document.getElementById('doctor-edit-form');
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Validate required fields
+        const requiredFields = ['license_number', 'specialization', 'experience_years', 
+                              'consultation_fee', 'gender'];
+        
+        requiredFields.forEach(fieldName => {
+            const field = document.getElementById(`id_${fieldName}`);
+            if (field && !field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else if (field) {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+});
+</script>
+{% endblock %}

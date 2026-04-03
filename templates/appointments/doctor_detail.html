@@ -1,0 +1,309 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Dr. {{ doctor.user.get_full_name }} - {{ doctor.specialization }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.doctor-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.doctor-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 0 auto 1rem;
+    overflow: hidden;
+}
+
+.doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rating-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.rating-stars {
+    color: #ffc107;
+    font-size: 1.2rem;
+}
+
+.review-card {
+    border-left: 4px solid #667eea;
+    margin-bottom: 1rem;
+}
+
+.availability-slot {
+    background: #e8f5e8;
+    border: 1px solid #28a745;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.availability-slot:hover {
+    background: #28a745;
+    color: white;
+}
+
+.info-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.info-card .card-header {
+    background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border-radius: 15px 15px 0 0;
+    border: none;
+}
+
+.badge-custom {
+    background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+}
+
+.price-tag {
+    background: #28a745;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Doctor Header -->
+    <div class="doctor-header">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="doctor-avatar">
+                    {% if doctor.profile_picture %}
+                        {% if doctor.profile_picture.url %}
+                            <img src="{{ doctor.profile_picture.url }}" alt="Dr. {{ doctor.user.get_full_name }}"
+                                 onerror="this.onerror=null; this.style.display='none'; this.parentNode.innerHTML='{{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}';">
+                        {% else %}
+                            {{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}
+                        {% endif %}
+                    {% else %}
+                        {{ doctor.user.first_name.0 }}{{ doctor.user.last_name.0 }}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-9">
+                <h1>Dr. {{ doctor.user.get_full_name }}</h1>
+                <h3 class="text-light">{{ doctor.specialization }}</h3>
+                <p class="lead">{{ doctor.bio }}</p>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-graduation-cap me-2"></i>
+                            <span>{{ doctor.qualification }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-briefcase me-2"></i>
+                            <span>{{ doctor.experience_years }} years experience</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        {% if doctor.location %}
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                <span>{{ doctor.location }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-phone me-2"></i>
+                            <span>{{ doctor.user.phone }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Availability Section -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Available Time Slots</h4>
+                </div>
+                <div class="card-body">
+                    {% if available_dates %}
+                        {% for date_info in available_dates %}
+                            <div class="mb-4">
+                                <h6>{{ date_info.date|date:"l, F d, Y" }}</h6>
+                                <div class="d-flex flex-wrap">
+                                    {% for slot in date_info.slots %}
+                                        <div class="availability-slot">
+                                            {{ slot.start_time }} - {{ slot.end_time }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <div class="text-center mt-3">
+                            {% if request.user.user_type == 'ADMIN' %}
+                                <a href="{% url 'appointments:doctor_edit' doctor.pk %}" 
+                                   class="btn btn-outline-warning btn-lg me-2">
+                                    <i class="fas fa-edit"></i> Edit Profile
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'appointments:book_appointment' %}?doctor={{ doctor.pk }}" 
+                               class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-plus"></i> Book Appointment
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times" style="font-size: 3rem; color: #6c757d;"></i>
+                            <p class="mt-2">No available slots in the next 7 days</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="rating-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4><i class="fas fa-star me-2"></i>Patient Reviews</h4>
+                    {% if doctor.average_rating > 0 %}
+                        <div class="rating-stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= doctor.average_rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <span class="ms-2">{{ doctor.average_rating|floatformat:1 }} ({{ doctor.total_reviews }} reviews)</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="review-card card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-0">{{ review.patient.user.get_full_name }}</h6>
+                                        <div class="rating-stars">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating %}
+                                                    <i class="fas fa-star"></i>
+                                                {% else %}
+                                                    <i class="far fa-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                {% if review.comment %}
+                                    <p class="mb-0">{{ review.comment }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-comment-slash" style="font-size: 3rem; color: #6c757d;"></i>
+                        <p class="mt-2">No reviews yet</p>
+                    </div>
+                {% endif %}
+
+                {% if can_review %}
+                    <div class="text-center mt-4">
+                        <a href="{% url 'appointments:create_review' doctor.pk %}" 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-star"></i> Write a Review
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Quick Info -->
+            <div class="info-card">
+                <div class="card-body text-center">
+                    <div class="price-tag mb-3">
+                        Rs. {{ doctor.consultation_fee }}
+                    </div>
+                    <p class="text-muted mb-3">Consultation Fee</p>
+                    <a href="{% url 'appointments:book_appointment' %}?doctor={{ doctor.pk }}" 
+                       class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-calendar-plus"></i> Book Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Contact Info -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if doctor.clinic_address %}
+                        <div class="mb-3">
+                            <h6>Address</h6>
+                            <p class="text-muted">{{ doctor.clinic_address }}</p>
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <h6>Phone</h6>
+                        <p class="text-muted">{{ doctor.user.phone }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <h6>Email</h6>
+                        <p class="text-muted">{{ doctor.user.email }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Qualifications -->
+            <div class="info-card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-award me-2"></i>Qualifications</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ doctor.qualification }}</p>
+                    <div class="mt-3">
+                        <span class="badge-custom">{{ doctor.experience_years }} Years Experience</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
