@@ -209,6 +209,9 @@ def profile_view(request):
             'profile_form': profile_form,
         })
     
+    elif user.user_type == 'ADMIN':
+        return redirect('appointments:admin_dashboard')
+    
     return redirect('appointments:dashboard')
 
 

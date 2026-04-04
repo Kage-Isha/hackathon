@@ -4658,3 +4658,132 @@ INFO 2026-04-04 03:44:37,205 basehttp 36584 47028 "GET /accounts/logout/ HTTP/1.
 INFO 2026-04-04 03:44:37,247 basehttp 36584 47028 "GET /users/login/ HTTP/1.1" 200 10330
 INFO 2026-04-04 03:44:41,570 basehttp 36584 47028 "POST /users/login/ HTTP/1.1" 302 0
 INFO 2026-04-04 03:44:41,611 basehttp 36584 47028 "GET /appointments/admin/ HTTP/1.1" 200 12465
+INFO 2026-04-04 10:12:45,765 autoreload 39692 6604 Watching for file changes with StatReloader
+INFO 2026-04-04 10:12:59,367 basehttp 39692 31476 "GET / HTTP/1.1" 302 0
+INFO 2026-04-04 10:12:59,410 basehttp 39692 31476 "GET /appointments/ HTTP/1.1" 200 15516
+INFO 2026-04-04 10:12:59,459 basehttp 39692 31476 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-04-04 10:12:59,460 basehttp 39692 31476 "GET /static/js/main.js HTTP/1.1" 304 0
+WARNING 2026-04-04 10:12:59,619 log 39692 31476 Not Found: /favicon.ico
+WARNING 2026-04-04 10:12:59,619 basehttp 39692 31476 "GET /favicon.ico HTTP/1.1" 404 2805
+INFO 2026-04-04 10:13:16,648 basehttp 39692 31476 "GET /accounts/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 10:13:19,176 basehttp 39692 31476 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:13:19,212 basehttp 39692 31476 "GET /appointments/admin/ HTTP/1.1" 200 12465
+INFO 2026-04-04 10:13:19,238 basehttp 39692 31476 "GET /static/js/admin-script.js HTTP/1.1" 304 0
+INFO 2026-04-04 10:13:19,238 basehttp 39692 17648 "GET /static/css/admin-style.css HTTP/1.1" 304 0
+INFO 2026-04-04 10:13:21,409 basehttp 39692 17648 "GET /appointments/appointments/ HTTP/1.1" 200 44992
+INFO 2026-04-04 10:13:25,295 basehttp 39692 17648 "GET /appointments/doctors/ HTTP/1.1" 200 40120
+INFO 2026-04-04 10:13:25,314 basehttp 39692 17648 "GET /media/doctor_profiles/download.jpg HTTP/1.1" 304 0
+INFO 2026-04-04 10:13:36,529 basehttp 39692 17648 "GET /appointments/appointments/?unassigned=1 HTTP/1.1" 200 8637
+INFO 2026-04-04 10:13:51,300 basehttp 39692 17648 "GET /appointments/doctors/ HTTP/1.1" 200 40120
+INFO 2026-04-04 10:14:12,772 basehttp 39692 33932 "GET / HTTP/1.1" 302 0
+INFO 2026-04-04 10:14:12,783 basehttp 39692 33932 "GET /appointments/ HTTP/1.1" 200 15516
+INFO 2026-04-04 10:14:12,799 basehttp 39692 33932 "GET /static/js/main.js HTTP/1.1" 304 0
+INFO 2026-04-04 10:14:12,801 basehttp 39692 26300 "GET /static/css/style.css HTTP/1.1" 304 0
+WARNING 2026-04-04 10:14:13,355 log 39692 26300 Not Found: /favicon.ico
+WARNING 2026-04-04 10:14:13,358 basehttp 39692 26300 "GET /favicon.ico HTTP/1.1" 404 2805
+INFO 2026-04-04 10:14:19,201 basehttp 39692 26300 "GET /accounts/register/patient/ HTTP/1.1" 200 15976
+INFO 2026-04-04 10:14:33,347 basehttp 39692 26300 "GET /accounts/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 10:14:43,943 basehttp 39692 26300 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:14:43,957 basehttp 39692 26300 "GET /appointments/ HTTP/1.1" 200 16449
+INFO 2026-04-04 10:14:48,152 basehttp 39692 26300 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 10:14:50,212 basehttp 39692 26300 "GET /appointments/history/ HTTP/1.1" 200 14171
+INFO 2026-04-04 10:14:54,644 basehttp 39692 26300 "GET /accounts/logout/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:14:54,657 basehttp 39692 26300 "GET /users/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 10:14:56,020 basehttp 39692 26300 "GET /accounts/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 10:15:12,143 basehttp 39692 26300 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:15:12,165 basehttp 39692 26300 "GET /appointments/ HTTP/1.1" 200 16445
+INFO 2026-04-04 10:15:16,181 basehttp 39692 26300 "GET /appointments/history/ HTTP/1.1" 200 25188
+INFO 2026-04-04 10:15:38,469 basehttp 39692 26300 "GET /appointments/book/ HTTP/1.1" 200 38670
+INFO 2026-04-04 10:15:54,044 basehttp 39692 26300 "GET /accounts/logout/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:15:54,053 basehttp 39692 26300 "GET /users/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 10:15:58,279 basehttp 39692 26300 "POST /users/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:15:58,297 basehttp 39692 26300 "GET /appointments/ HTTP/1.1" 200 16449
+INFO 2026-04-04 10:16:00,625 basehttp 39692 26300 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 10:16:04,206 basehttp 39692 26300 "GET /appointments/api/doctor-details/?doctor_id=5 HTTP/1.1" 200 620
+INFO 2026-04-04 10:16:24,565 basehttp 39692 8520 "GET /appointments/appointments/ HTTP/1.1" 200 44992
+ERROR 2026-04-04 10:16:45,371 log 39692 26300 Internal Server Error: /appointments/api/available-slots/
+Traceback (most recent call last):
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python313\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "C:\Users\Acer\AppData\Local\Programs\Python\Python313\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "C:\Users\Acer\Desktop\hackathon\appointments\views.py", line 599, in get_available_slots
+    'appointment_time': slot['appointment_time'].strftime('%H:%M'),
+                        ~~~~^^^^^^^^^^^^^^^^^^^^
+KeyError: 'appointment_time'
+ERROR 2026-04-04 10:16:45,376 basehttp 39692 26300 "GET /appointments/api/available-slots/?doctor_id=5&date=2026-04-06 HTTP/1.1" 500 71046
+INFO 2026-04-04 10:16:52,055 basehttp 39692 26300 "GET /appointments/api/available-slots/?doctor_id=5&date=2026-04-05 HTTP/1.1" 200 13
+INFO 2026-04-04 10:17:02,663 basehttp 39692 26300 "POST /appointments/book/ HTTP/1.1" 200 38982
+INFO 2026-04-04 10:17:32,941 basehttp 39692 26300 "POST /appointments/book/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:17:32,967 basehttp 39692 26300 "GET /appointments/payment/ HTTP/1.1" 200 18628
+INFO 2026-04-04 10:17:58,021 basehttp 39692 26300 "GET /appointments/payment/verify/?token=e77bd8f4-d1b5-4ed6-9e85-752beb2cdc7d HTTP/1.1" 302 0
+INFO 2026-04-04 10:17:58,064 basehttp 39692 26300 "GET /appointments/ HTTP/1.1" 200 16815
+INFO 2026-04-04 10:17:59,867 basehttp 39692 8520 "GET /appointments/appointments/ HTTP/1.1" 200 49115
+INFO 2026-04-04 10:18:01,342 basehttp 39692 8520 "GET /appointments/appointments/ HTTP/1.1" 200 49115
+INFO 2026-04-04 10:18:02,274 basehttp 39692 8520 "GET /appointments/appointments/ HTTP/1.1" 200 49115
+INFO 2026-04-04 10:18:25,112 basehttp 39692 8520 "GET /appointments/appointments/16/ HTTP/1.1" 200 17599
+INFO 2026-04-04 10:18:27,613 basehttp 39692 8520 "GET /appointments/admin/assign-doctor/16/ HTTP/1.1" 200 27042
+INFO 2026-04-04 10:18:31,964 basehttp 39692 8520 "GET /appointments/api/doctor-details/?doctor_id=1 HTTP/1.1" 200 630
+INFO 2026-04-04 10:18:42,163 basehttp 39692 8520 "POST /appointments/admin/assign-doctor/16/ HTTP/1.1" 302 0
+INFO 2026-04-04 10:18:42,228 basehttp 39692 8520 "GET /appointments/admin/ HTTP/1.1" 200 12948
+INFO 2026-04-04 10:18:46,145 basehttp 39692 8520 "GET /appointments/appointments/ HTTP/1.1" 200 49125
+INFO 2026-04-04 10:19:21,063 basehttp 39692 26300 "GET /appointments/history/ HTTP/1.1" 200 17407
+INFO 2026-04-04 11:28:51,604 autoreload 26716 34176 Watching for file changes with StatReloader
+INFO 2026-04-04 11:30:41,665 basehttp 26716 1444 "GET / HTTP/1.1" 302 0
+INFO 2026-04-04 11:30:41,856 basehttp 26716 1444 "GET /appointments/ HTTP/1.1" 200 15516
+WARNING 2026-04-04 11:30:42,504 log 26716 1444 Not Found: /favicon.ico
+WARNING 2026-04-04 11:30:42,506 basehttp 26716 1444 "GET /favicon.ico HTTP/1.1" 404 2805
+INFO 2026-04-04 11:33:18,713 basehttp 26716 1444 "GET /accounts/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 11:33:21,309 basehttp 26716 1444 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 11:33:21,458 basehttp 26716 1444 "GET /appointments/admin/ HTTP/1.1" 200 12466
+INFO 2026-04-04 11:33:21,485 basehttp 26716 1444 "GET /static/css/admin-style.css HTTP/1.1" 304 0
+INFO 2026-04-04 11:33:21,486 basehttp 26716 25168 "GET /static/js/admin-script.js HTTP/1.1" 304 0
+INFO 2026-04-04 11:33:23,781 basehttp 26716 25168 "GET /appointments/appointments/ HTTP/1.1" 200 49125
+INFO 2026-04-04 11:33:24,757 basehttp 26716 25168 "GET /appointments/doctors/ HTTP/1.1" 200 40120
+INFO 2026-04-04 11:33:24,781 basehttp 26716 25168 "GET /media/doctor_profiles/download.jpg HTTP/1.1" 304 0
+INFO 2026-04-04 11:33:27,582 basehttp 26716 25168 "GET /appointments/appointments/ HTTP/1.1" 200 49125
+INFO 2026-04-04 11:33:46,961 basehttp 26716 25056 "GET / HTTP/1.1" 302 0
+INFO 2026-04-04 11:33:46,983 basehttp 26716 25056 "GET /appointments/ HTTP/1.1" 200 15516
+WARNING 2026-04-04 11:33:47,112 log 26716 25056 Not Found: /favicon.ico
+WARNING 2026-04-04 11:33:47,113 basehttp 26716 25056 "GET /favicon.ico HTTP/1.1" 404 2805
+INFO 2026-04-04 11:33:49,690 basehttp 26716 25056 "GET /accounts/login/ HTTP/1.1" 200 10330
+INFO 2026-04-04 11:33:52,656 basehttp 26716 25056 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-04-04 11:33:52,677 basehttp 26716 25056 "GET /appointments/ HTTP/1.1" 200 16449
+INFO 2026-04-04 12:36:41,457 basehttp 26716 51308 "GET /appointments/book/ HTTP/1.1" 302 0
+INFO 2026-04-04 12:36:41,466 basehttp 26716 51308 "GET /users/login/?next=/appointments/book/ HTTP/1.1" 200 10330
+INFO 2026-04-04 12:36:41,481 basehttp 26716 51308 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-04-04 12:36:41,484 basehttp 26716 51308 "GET /static/js/main.js HTTP/1.1" 304 0
+INFO 2026-04-04 12:36:44,717 basehttp 26716 51308 "POST /users/login/?next=/appointments/book/ HTTP/1.1" 302 0
+INFO 2026-04-04 12:36:44,732 basehttp 26716 51308 "GET /appointments/ HTTP/1.1" 200 16449
+INFO 2026-04-04 12:36:46,380 basehttp 26716 51308 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 12:37:07,390 basehttp 26716 51308 "GET /appointments/history/ HTTP/1.1" 200 17407
+INFO 2026-04-04 12:37:40,303 basehttp 26716 51308 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 12:37:42,640 basehttp 26716 51308 "GET /appointments/ HTTP/1.1" 200 16449
+INFO 2026-04-04 12:38:42,041 basehttp 26716 51308 "GET /appointments/history/ HTTP/1.1" 200 17407
+INFO 2026-04-04 12:40:35,513 basehttp 26716 51308 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 12:41:03,394 basehttp 26716 51308 "GET /appointments/api/search-doctors/?q=ma HTTP/1.1" 200 1676
+INFO 2026-04-04 12:41:04,132 basehttp 26716 51308 "GET /appointments/api/search-doctors/?q=magar HTTP/1.1" 200 678
+INFO 2026-04-04 12:41:05,972 basehttp 26716 51308 "GET /appointments/doctors/11/ HTTP/1.1" 200 21601
+INFO 2026-04-04 12:41:22,202 basehttp 26716 51308 "GET /appointments/book/ HTTP/1.1" 200 38674
+INFO 2026-04-04 12:41:46,709 basehttp 26716 51308 "GET /appointments/api/search-doctors/?q=EN HTTP/1.1" 200 15
+INFO 2026-04-04 12:41:47,110 basehttp 26716 51308 "GET /appointments/api/search-doctors/?q=ENT HTTP/1.1" 200 15
+INFO 2026-04-04 12:42:22,794 basehttp 26716 51308 "GET /appointments/api/search-doctors/?q=mag HTTP/1.1" 200 678
+INFO 2026-04-04 12:42:24,366 basehttp 26716 51308 "GET /appointments/doctors/11/ HTTP/1.1" 200 21601
+INFO 2026-04-04 12:42:39,070 basehttp 26716 51308 "GET /appointments/book/?doctor=11&date=2026-04-06&time=10:00 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:42:50,770 basehttp 26716 51308 "GET /appointments/book/?doctor=11&date=2026-04-06&time=10:00 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:43:03,669 basehttp 26716 51308 "GET /appointments/book/?doctor=11&date=2026-04-07&time=10:00 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:43:42,104 basehttp 26716 51308 "GET /appointments/book/?doctor=11 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:43:47,731 basehttp 26716 51308 "GET /appointments/book/?doctor=11&date=2026-04-06&time=10:00 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:44:02,554 basehttp 26716 51308 "GET /appointments/book/?doctor=11 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:44:31,419 basehttp 26716 51308 "GET /appointments/book/?doctor=11 HTTP/1.1" 200 38674
+INFO 2026-04-04 12:44:36,383 basehttp 26716 51308 "GET /appointments/doctors/ HTTP/1.1" 200 37009
+INFO 2026-04-04 12:44:36,592 basehttp 26716 48600 "GET /media/doctor_profiles/download.jpg HTTP/1.1" 200 6383
+INFO 2026-04-04 12:44:36,595 basehttp 26716 51308 "GET /static/css/admin-style.css HTTP/1.1" 200 7484
+INFO 2026-04-04 12:44:36,674 basehttp 26716 48600 "GET /static/js/admin-script.js HTTP/1.1" 200 9479
+INFO 2026-04-04 12:47:20,851 basehttp 26716 48600 "GET /appointments/doctors/ HTTP/1.1" 200 37009
+INFO 2026-04-04 13:01:06,657 basehttp 26716 49236 "GET / HTTP/1.1" 302 0
+INFO 2026-04-04 13:01:06,676 basehttp 26716 49236 "GET /appointments/ HTTP/1.1" 200 15516
+INFO 2026-04-04 13:01:06,724 basehttp 26716 49236 "GET /static/css/style.css HTTP/1.1" 200 5228
+INFO 2026-04-04 13:01:06,826 basehttp 26716 49236 "GET /static/js/main.js HTTP/1.1" 200 10528
+WARNING 2026-04-04 13:01:06,941 log 26716 49236 Not Found: /favicon.ico
+WARNING 2026-04-04 13:01:06,942 basehttp 26716 49236 "GET /favicon.ico HTTP/1.1" 404 2805

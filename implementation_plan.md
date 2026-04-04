@@ -1,67 +1,50 @@
-# Implementation Plan - Fix Email Verification and Sending
+# Restrict Client Dashboard Access and Implement Doctor Discovery
 
-The goal is to resolve issues with email sending by moving credentials to environment variables, optimizing the registration flow by sending emails in the background using Celery, and enforcing email verification for user access.
+Clients (patients) should not be able to access the generic or admin dashboards. They should be redirected to client-specific pages such as their appointment history or profile. Furthermore, clients should have access to a dedicated 'Find Doctors' page, providing them with a clear path to discover and book doctors directly.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> To actually send emails via Gmail, you will need to:
-> 1. Use a real Gmail address.
-> 2. Generate an **App Password** from your Google Account settings (Security > 2-Step Verification > App passwords).
-> 3. Provide these in a `.env` file which I will help you create.
-
-> [!WARNING]
-> Enforcing email verification will prevent users from logging in until they click the link in their email. I will add a way to resend the verification email if they miss it.
+> - This change will prevent patients from ever seeing the "Dashboard" page. Instead, they will be redirected to their "History" page, which contains their upcoming and past appointments, as well as invoices.
+> - The 'Find Doctor' button across the application for clients will be routed to the `DoctorListView` so that users can browse and select doctors.
 
 ## Proposed Changes
 
-### 1. Configuration and Environment Variables
-Move sensitive email settings to a `.env` file using `python-decouple`.
+### Appointments Component
 
-#### [MODIFY] [settings.py](file:///c:/Users/Acer/Desktop/hakathon/hospital_appointment/settings.py)
- - Use `config()` from `decouple` for `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, etc.
- - Set `EMAIL_BACKEND` to `django.core.mail.backends.console.EmailBackend` if no credentials are provided, to avoid errors during development.
+#### [MODIFY] [appointments/views.py](file:///c:/Users/Acer/Desktop/hackathon/appointments/views.py)
+- Modify `DashboardView.get` or `dispatch` to redirect `PATIENT` users to `appointments:appointment_history`.
+- Update `AppointmentBookingView` success URL to `appointments:appointment_history`.
+- Update `AppointmentCancelView` success URL to `appointments:appointment_history`.
+- Update `PaymentVerificationView` complete payment redirect to `appointments:appointment_history`.
 
-#### [NEW] [.env](file:///c:/Users/Acer/Desktop/hakathon/.env) [NEW]
- - Create a template `.env` file with placeholders for SMTP settings.
+#### [MODIFY] [users/views.py](file:///c:/Users/Acer/Desktop/hackathon/users/views.py)
+- Update `profile_view` to redirect `ADMIN` users to `appointments:admin_dashboard` instead of the generic dashboard if they are not a patient or doctor.
 
-### 2. Background Email Sending
-Move the email sending logic to a Celery task to prevent registration timeouts.
+### Doctor Discovery
 
-#### [MODIFY] [services.py](file:///c:/Users/Acer/Desktop/hakathon/users/services.py)
- - Extract `send_verification_email` logic into a reusable helper or prepare it for a Celery task.
+#### [MODIFY] [templates/base.html](file:///c:/Users/Acer/Desktop/hackathon/templates/base.html) and Client Views
+- Ensure no "Dashboard" links are visible to patients.
+- Ensure that the "Find Doctor" button is prominently displayed for `PATIENT` users.
+- Link the "Find Doctor" button to the `appointments:doctor_list` URL (which renders `templates/appointments/doctor_list.html`). This provides the "doctors page for clients" as requested.
 
-#### [NEW] [tasks.py](file:///c:/Users/Acer/Desktop/hakathon/users/tasks.py) [NEW]
- - Create a new `send_verification_email_task` that handles the actual `send_mail` call.
+### Admin Dashboard Security
 
-#### [MODIFY] [views.py](file:///c:/Users/Acer/Desktop/hakathon/users/views.py)
- - Update `PatientRegistrationView` and `DoctorRegistrationView` to call the Celery task instead of sending email synchronously.
-
-### 3. Enforce Email Verification
-Prevent unverified users from accessing the system.
-
-#### [MODIFY] [views.py](file:///c:/Users/Acer/Desktop/hakathon/users/views.py)
- - Update `CustomLoginView` to check `user.is_email_verified`.
- - If not verified, log the user out and redirect them to the resend verification page with a helpful message.
-
-### 4. UI/UX Improvements
-
-#### [MODIFY] [login.html](file:///c:/Users/Acer/Desktop/hakathon/templates/users/login.html)
- - Add a "Didn't receive verification email?" link.
-
-## Open Questions
-
-1. Should we completely block login for unverified users, or just show a warning banner until they verify? (Proposed: Block login to ensure email validity).
-2. Do you have a Redis or RabbitMQ server running for Celery? If not, I can stick to synchronous sending for now but optimize it.
+#### [MODIFY] [appointments/views.py](file:///c:/Users/Acer/Desktop/hackathon/appointments/views.py)
+- Ensure `AdminDashboardView` and other admin views remain strictly restricted to `ADMIN` user type (already handled by `AdminRequiredMixin`).
 
 ## Verification Plan
 
 ### Automated Tests
- - I will attempt to run a mock test for the email sending task if possible.
- - Verify that `generate_verification_token` creates a valid token in the database.
+- N/A (Manual verification via browser tool)
 
 ### Manual Verification
- - Register a new user and check the console/logs for the email output (using `ConsoleBackend`).
- - Attempt to log in with an unverified user and verify the redirect to the resend page.
- - Copy the verification link from the console and visit it to verify the account.
- - Confirm that the user can now log in successfully.
+1. Login as a **Patient**.
+2. Try to access `/appointments/dashboard/` manually. Verify redirect to `/appointments/history/`.
+3. Try to access `/appointments/admin/` manually. Verify redirect to landing with "Access denied" message.
+4. Book an appointment and verify the success redirect goes to the History page.
+5. Cancel an appointment and verify the success redirect goes to the History page.
+6. Verify the "Find Doctor" button on the user's side successfully redirects to the doctors page.
+7. Login as an **Admin**.
+8. Verify access to `/appointments/admin/` is still functional.
+9. Verify "Dashboard" for admin still works.

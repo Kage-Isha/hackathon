@@ -49,6 +49,11 @@ class LandingView(TemplateView):
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'appointments/dashboard.html'
     
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.user_type == 'PATIENT':
+            return redirect('appointments:appointment_history')
+        return super().dispatch(request, *args, **kwargs)
+    
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         user = self.request.user
@@ -275,7 +280,7 @@ class AppointmentBookingView(LoginRequiredMixin, CreateView):
     model = Appointment
     form_class = AppointmentBookingForm
     template_name = 'appointments/book_appointment.html'
-    success_url = reverse_lazy('appointments:dashboard')
+    success_url = reverse_lazy('appointments:appointment_history')
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -423,7 +428,7 @@ class PaymentVerificationView(LoginRequiredMixin, View):
                 del request.session['payment_info']
             
             messages.success(request, 'Payment completed successfully! Appointment confirmed.')
-            return redirect('appointments:landing')  # Redirect to landing page instead of dashboard
+            return redirect('appointments:appointment_history')  # Redirect to history page
         else:
             messages.error(request, 'Payment verification failed. Please try again.')
             return redirect('appointments:payment')
@@ -553,7 +558,7 @@ class AppointmentCancelView(LoginRequiredMixin, UpdateView):
     model = Appointment
     template_name = 'appointments/cancel_appointment.html'
     fields = ['notes']
-    success_url = reverse_lazy('appointments:dashboard')
+    success_url = reverse_lazy('appointments:appointment_history')
     
     def get_queryset(self):
         user = self.request.user

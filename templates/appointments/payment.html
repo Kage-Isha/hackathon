@@ -10,7 +10,11 @@
             <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
+                    {% if request.user.user_type == 'PATIENT' %}
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_history' %}">History</a></li>
+                    {% else %}
                     <li class="breadcrumb-item"><a href="{% url 'appointments:dashboard' %}">Dashboard</a></li>
+                    {% endif %}
                     <li class="breadcrumb-item active">Payment</li>
                 </ol>
             </nav>

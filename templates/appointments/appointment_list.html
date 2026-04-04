@@ -135,9 +135,19 @@
             <!-- Breadcrumb -->
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{% url 'appointments:dashboard' %}">Dashboard</a>
-                    </li>
+                    {% if user.user_type == 'PATIENT' %}
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'appointments:appointment_history' %}">History</a>
+                        </li>
+                    {% elif user.user_type == 'ADMIN' %}
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'appointments:admin_dashboard' %}">Dashboard</a>
+                        </li>
+                    {% else %}
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'appointments:dashboard' %}">Dashboard</a>
+                        </li>
+                    {% endif %}
                     <li class="breadcrumb-item active">Appointment</li>
                 </ol>
             </nav>
