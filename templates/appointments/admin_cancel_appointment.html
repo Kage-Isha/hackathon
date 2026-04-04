@@ -1,0 +1,80 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Cancel Appointment - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cancel-card {
+        border-top: 5px solid #dc3545;
+    }
+    .appointment-info {
+        background-color: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_list' %}">Appointments</a></li>
+                    <li class="breadcrumb-item active">Cancel Appointment</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm cancel-card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 text-danger">
+                        <i class="fas fa-calendar-times me-2"></i>
+                        Cancel Appointment (Admin Action)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">You are cancelling an appointment as an administrator. Please provide a reason for cancellation below.</p>
+
+                    <div class="appointment-info">
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Patient:</div>
+                            <div class="col-sm-8">{{ appointment.patient.user.get_full_name }}</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Doctor:</div>
+                            <div class="col-sm-8">Dr. {{ appointment.doctor.user.get_full_name }}</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Date & Time:</div>
+                            <div class="col-sm-8">{{ appointment.appointment_date|date:"F d, Y" }} at {{ appointment.appointment_time }}</div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="id_notes" class="form-label fw-bold">Reason for Cancellation</label>
+                            <textarea name="notes" id="id_notes" class="form-control" rows="3" placeholder="Please provide an administrative reason for cancellation..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i> No, Go Back
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-check me-2"></i> Yes, Cancel Appointment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

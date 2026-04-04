@@ -1,0 +1,134 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Appointment Details - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_list' %}">Appointments</a></li>
+                    <li class="breadcrumb-item active">Appointment Details</li>
+                </ol>
+            </nav>
+
+            <!-- Appointment Details Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Appointment Details (Admin View)
+                        </h5>
+                        <span class="badge bg-light text-primary">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Left Column - Patient & Basic Info -->
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">Patient Information</h6>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="rounded-circle bg-info d-flex align-items-center justify-content-center me-3" 
+                                     style="width: 60px; height: 60px;">
+                                    <i class="fas fa-user text-white fs-4"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ appointment.patient.user.get_full_name }}</h6>
+                                    <p class="text-muted mb-0">{{ appointment.patient.user.email }}</p>
+                                    <small class="text-muted">{{ appointment.patient.user.phone|default:"No phone provided" }}</small>
+                                </div>
+                            </div>
+
+                            <h6 class="text-muted mb-3 mt-4">Appointment Information</h6>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Date & Time</label>
+                                <p class="form-control-plaintext">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    {{ appointment.appointment_date|date:"F d, Y" }}
+                                    <i class="fas fa-clock ms-3 me-2"></i>
+                                    {{ appointment.appointment_time|time:"g:i A" }}
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Department</label>
+                                <p class="form-control-plaintext">
+                                    {% if appointment.department %}
+                                        <i class="fas fa-hospital me-2"></i>
+                                        {{ appointment.department.name }}
+                                    {% else %}
+                                        <i class="fas fa-hospital me-2"></i>
+                                        General Consultation
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column - Doctor Info -->
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-3">Doctor Information</h6>
+                            
+                            {% if appointment.doctor %}
+                                <div class="d-flex align-items-center mb-3">
+                                    {% if appointment.doctor.profile_picture %}
+                                        <img src="{{ appointment.doctor.profile_picture.url }}" 
+                                             class="rounded-circle me-3" 
+                                             width="60" height="60" 
+                                             alt="Doctor Profile">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-3" 
+                                             style="width: 60px; height: 60px;">
+                                            <i class="fas fa-user-md text-white fs-4"></i>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div>
+                                        <h6 class="mb-1">Dr. {{ appointment.doctor.user.get_full_name }}</h6>
+                                        <p class="text-muted mb-0">{{ appointment.doctor.specialization }}</p>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Doctor not yet assigned to this appointment.
+                                </div>
+                            {% endif %}
+
+                            <h6 class="text-muted mb-3 mt-4">Administrative Details</h6>
+                            <p><strong>Created by Admin:</strong> {{ appointment.created_by_admin|yesno:"Yes,No" }}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-{{ appointment.status.lower }}">{{ appointment.get_status_display }}</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                        
+                        <div class="d-flex gap-2">
+                            {% if not appointment.doctor %}
+                                <a href="{% url 'appointments:assign_doctor' appointment.pk %}" class="btn btn-primary">
+                                    <i class="fas fa-user-md me-2"></i>Assign Doctor
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'appointments:admin_cancel_appointment' appointment.pk %}" class="btn btn-danger">
+                                <i class="fas fa-times me-2"></i>Cancel Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -16,6 +16,19 @@ from .forms import AppointmentBookingForm, DoctorSearchForm, AppointmentFilterFo
 from .services import AppointmentService, DoctorService, PatientService
 from django.contrib.auth.mixins import UserPassesTestMixin
 
+class PatientRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.user_type == 'PATIENT'
+    
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            if self.request.user.user_type == 'ADMIN':
+                messages.error(self.request, 'Access denied. Patients only.')
+                return redirect('appointments:admin_dashboard')
+            else:
+                messages.error(self.request, 'Access denied. Patients only.')
+                return redirect('appointments:dashboard')
+        return super().handle_no_permission()
 
 class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
@@ -26,7 +39,6 @@ class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
             messages.error(self.request, 'Access denied. Admin privileges required.')
             return redirect('appointments:landing')
         return super().handle_no_permission()
-
 
 class LandingView(TemplateView):
     template_name = 'appointments/landing.html'
@@ -145,7 +157,7 @@ class AdminDashboardView(AdminRequiredMixin, TemplateView):
         return context
 
 
-class DoctorListView(ListView):
+class AdminDoctorListView(AdminRequiredMixin, ListView):
     model = DoctorProfile
     template_name = 'appointments/doctor_list.html'
     context_object_name = 'doctors'
@@ -199,18 +211,81 @@ class DoctorListView(ListView):
         context['departments'] = Department.objects.filter(is_active=True)
         return context
 
+class ClientDoctorListView(PatientRequiredMixin, ListView):
+    model = DoctorProfile
+    template_name = 'appointments/client_doctor_list.html'
+    context_object_name = 'doctors'
+    paginate_by = 10
+    
+    def get_queryset(self):
+        queryset = DoctorProfile.objects.filter(is_available=True)
+        
+        # Apply search filters
+        search_form = DoctorSearchForm(self.request.GET)
+        if search_form.is_valid():
+            cd = search_form.cleaned_data
+            if cd.get('search_query'):
+                query = cd['search_query']
+                queryset = queryset.filter(
+                    models.Q(user__first_name__icontains=query) |
+                    models.Q(user__last_name__icontains=query)
+                )
+            if cd.get('specialization'):
+                queryset = queryset.filter(specialization__icontains=cd['specialization'])
+            if cd.get('location'):
+                queryset = queryset.filter(
+                    models.Q(location__icontains=cd['location']) |
+                    models.Q(clinic_address__icontains=cd['location'])
+                )
+            min_rating = cd.get('min_rating')
+            if min_rating:
+                queryset = queryset.annotate(
+                    avg_rating=models.Avg('reviews__rating')
+                ).filter(avg_rating__gte=float(min_rating))
+        
+        return queryset.select_related('user').annotate(
+            avg_rating=models.Avg('reviews__rating'),
+            review_count=models.Count('reviews')
+        )
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['search_form'] = DoctorSearchForm(self.request.GET)
+        context['departments'] = Department.objects.filter(is_active=True)
+        return context
 
-class DoctorDetailView(DetailView):
+
+class AdminDoctorDetailView(AdminRequiredMixin, DetailView):
     model = DoctorProfile
     template_name = 'appointments/doctor_detail.html'
     context_object_name = 'doctor'
     
-    def get_template_names(self):
-        """Return appropriate template based on user type"""
-        if self.request.user.is_authenticated and self.request.user.user_type == 'ADMIN':
-            return ['appointments/doctor_detail.html']
-        else:
-            return ['appointments/doctor_detail_patient.html']
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        doctor = self.get_object()
+        
+        # Get available slots for today and next 7 days
+        available_dates = []
+        for i in range(7):
+            check_date = date.today() + timedelta(days=i)
+            slots = DoctorService.get_available_slots(doctor, check_date)
+            if slots:
+                available_dates.append({
+                    'date': check_date,
+                    'slots': slots[:5]  # Show first 5 slots
+                })
+        
+        context['available_dates'] = available_dates
+        
+        # Get doctor's reviews
+        reviews = Review.objects.filter(doctor=doctor).order_by('-created_at')[:5]
+        context['reviews'] = reviews
+        return context
+
+class ClientDoctorDetailView(PatientRequiredMixin, DetailView):
+    model = DoctorProfile
+    template_name = 'appointments/client_doctor_detail.html'
+    context_object_name = 'doctor'
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -276,7 +351,7 @@ class DoctorEditView(AdminRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
-class AppointmentBookingView(LoginRequiredMixin, CreateView):
+class AppointmentBookingView(PatientRequiredMixin, CreateView):
     model = Appointment
     form_class = AppointmentBookingForm
     template_name = 'appointments/book_appointment.html'
@@ -374,7 +449,7 @@ class AppointmentBookingView(LoginRequiredMixin, CreateView):
         return kwargs
 
 
-class PaymentView(LoginRequiredMixin, TemplateView):
+class PaymentView(PatientRequiredMixin, TemplateView):
     template_name = 'appointments/payment.html'
     
     def get_context_data(self, **kwargs):
@@ -403,7 +478,7 @@ class PaymentView(LoginRequiredMixin, TemplateView):
         return context
 
 
-class PaymentVerificationView(LoginRequiredMixin, View):
+class PaymentVerificationView(PatientRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         """Handle payment verification callback"""
         payment_token = request.GET.get('token')
@@ -434,22 +509,15 @@ class PaymentVerificationView(LoginRequiredMixin, View):
             return redirect('appointments:payment')
 
 
-class AppointmentListView(LoginRequiredMixin, ListView):
+class AdminAppointmentListView(AdminRequiredMixin, ListView):
     model = Appointment
-    template_name = 'appointments/appointment_list.html'
+    template_name = 'appointments/admin_appointment_list.html'
     context_object_name = 'appointments'
     paginate_by = 10
     
     def get_queryset(self):
         user = self.request.user
-        
-        if user.user_type == 'PATIENT':
-            queryset = Appointment.objects.filter(patient=user.patient_profile)
-        elif user.user_type == 'DOCTOR':
-            queryset = Appointment.objects.filter(doctor=user.doctor_profile)
-        else:
-            # For admin or staff, show all appointments
-            queryset = Appointment.objects.all()
+        queryset = Appointment.objects.all()
         
         # Apply filters
         status_filter = self.request.GET.get('status')
@@ -528,47 +596,57 @@ class AppointmentListView(LoginRequiredMixin, ListView):
         return self.get(request, *args, **kwargs)
 
 
-class AppointmentDetailView(LoginRequiredMixin, DetailView):
+class AdminAppointmentDetailView(AdminRequiredMixin, DetailView):
     model = Appointment
-    template_name = 'appointments/appointment_detail.html'
+    template_name = 'appointments/admin_appointment_detail.html'
     context_object_name = 'appointment'
-    
-    def get_queryset(self):
-        user = self.request.user
-        if user.user_type == 'PATIENT':
-            return Appointment.objects.filter(patient=user.patient_profile)
-        elif user.user_type == 'DOCTOR':
-            return Appointment.objects.filter(doctor=user.doctor_profile)
-        return Appointment.objects.all()
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         appointment = self.get_object()
-        
-        # Try to get medical record
         try:
             context['medical_record'] = appointment.medical_record
         except MedicalRecord.DoesNotExist:
             context['medical_record'] = None
-        
         return context
 
-
-class AppointmentCancelView(LoginRequiredMixin, UpdateView):
+class ClientAppointmentDetailView(PatientRequiredMixin, DetailView):
     model = Appointment
-    template_name = 'appointments/cancel_appointment.html'
+    template_name = 'appointments/appointment_detail.html'
+    context_object_name = 'appointment'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        appointment = self.get_object()
+        try:
+            context['medical_record'] = appointment.medical_record
+        except MedicalRecord.DoesNotExist:
+            context['medical_record'] = None
+        return context
+
+class AdminAppointmentCancelView(AdminRequiredMixin, UpdateView):
+    model = Appointment
+    template_name = 'appointments/admin_cancel_appointment.html'
+    fields = ['notes']
+    success_url = reverse_lazy('appointments:appointment_list')
+    
+    def form_valid(self, form):
+        appointment = form.save(commit=False)
+        appointment.status = 'CANCELLED'
+        appointment.save()
+        messages.success(self.request, 'Appointment cancelled successfully.')
+        return super().form_valid(form)
+
+
+class ClientAppointmentCancelView(PatientRequiredMixin, UpdateView):
+    model = Appointment
+    template_name = 'appointments/client_cancel_appointment.html'
     fields = ['notes']
     success_url = reverse_lazy('appointments:appointment_history')
     
     def get_queryset(self):
-        user = self.request.user
-        if user.user_type == 'PATIENT':
-            return Appointment.objects.filter(
-                patient=user.patient_profile,
-                status__in=['SCHEDULED', 'CONFIRMED']
-            )
-        return Appointment.objects.none()
-    
+        return Appointment.objects.filter(patient=self.request.user.patient_profile)
+        
     def form_valid(self, form):
         appointment = self.get_object()
         reason = form.cleaned_data.get('notes', '')
@@ -618,7 +696,7 @@ def create_review(request, doctor_id):
     """Create a review for a doctor"""
     if request.user.user_type != 'PATIENT':
         messages.error(request, 'Only patients can submit reviews.')
-        return redirect('appointments:doctor_detail', pk=doctor_id)
+        return redirect('appointments:client_doctor_list')
     
     doctor = get_object_or_404(DoctorProfile, pk=doctor_id)
     patient = request.user.patient_profile
@@ -632,7 +710,7 @@ def create_review(request, doctor_id):
     
     if not completed_appointments.exists():
         messages.error(request, 'You can only review doctors after completing an appointment.')
-        return redirect('appointments:doctor_detail', pk=doctor_id)
+        return redirect('appointments:client_doctor_detail', pk=doctor_id)
     
     if request.method == 'POST':
         form = ReviewForm(request.POST)
@@ -644,7 +722,7 @@ def create_review(request, doctor_id):
             review.save()
             
             messages.success(request, 'Thank you for your review!')
-            return redirect('appointments:doctor_detail', pk=doctor_id)
+            return redirect('appointments:client_doctor_detail', pk=doctor_id)
     else:
         form = ReviewForm()
     
@@ -660,7 +738,7 @@ def appointment_history(request):
     """View appointment history and invoices"""
     if request.user.user_type != 'PATIENT':
         messages.error(request, 'This page is only for patients.')
-        return redirect('appointments:dashboard')
+        return redirect('appointments:admin_dashboard')
     
     patient = request.user.patient_profile
     
@@ -676,7 +754,7 @@ def appointment_history(request):
     })
 
 
-class AppointmentRescheduleView(LoginRequiredMixin, UpdateView):
+class AppointmentRescheduleView(PatientRequiredMixin, UpdateView):
     model = Appointment
     form_class = AppointmentBookingForm
     template_name = 'appointments/reschedule_appointment.html'

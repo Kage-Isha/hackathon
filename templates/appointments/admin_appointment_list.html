@@ -1,0 +1,133 @@
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Appointments Management - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'appointments:admin_dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">All Appointments</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Appointments Management</h5>
+                    <span class="badge bg-light text-primary">{{ page_obj.paginator.count }} Total</span>
+                </div>
+                <div class="card-body">
+                    <!-- Filters -->
+                    <form method="get" class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="SCHEDULED" {% if request.GET.status == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+                                <option value="CONFIRMED" {% if request.GET.status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                                <option value="COMPLETED" {% if request.GET.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" name="date" class="form-control" value="{{ request.GET.date }}">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="unassigned" value="1" id="unassignedCheck" {% if request.GET.unassigned %}checked{% endif %}>
+                                <label class="form-check-input-label" for="unassignedCheck">
+                                    Unassigned Only
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>#{{ appointment.pk }}</td>
+                                    <td>
+                                        <div class="fw-bold">{{ appointment.patient.user.get_full_name }}</div>
+                                        <small class="text-muted">{{ appointment.patient.user.email }}</small>
+                                    </td>
+                                    <td>
+                                        {% if appointment.doctor %}
+                                            Dr. {{ appointment.doctor.user.get_full_name }}
+                                        {% else %}
+                                            <span class="text-danger fw-bold">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div>{{ appointment.appointment_date|date:"M d, Y" }}</div>
+                                        <small class="text-muted">{{ appointment.appointment_time|time:"H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ appointment.status.lower }}">
+                                            {{ appointment.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'appointments:admin_appointment_detail' appointment.pk %}" class="btn btn-sm btn-outline-info">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if not appointment.doctor %}
+                                                <a href="{% url 'appointments:assign_doctor' appointment.pk %}" class="btn btn-sm btn-outline-primary" title="Assign Doctor">
+                                                    <i class="fas fa-user-md"></i>
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'appointments:admin_cancel_appointment' appointment.pk %}" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No appointments found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                        <nav aria-label="Page navigation" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.unassigned %}&unassigned=1{% endif %}">Previous</a></li>
+                                {% endif %}
+                                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                                {% if page_obj.has_next %}
+                                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.date %}&date={{ request.GET.date }}{% endif %}{% if request.GET.unassigned %}&unassigned=1{% endif %}">Next</a></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

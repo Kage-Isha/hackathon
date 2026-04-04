@@ -30,7 +30,11 @@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
                             {% if user.user_type == 'PATIENT' %}
-                            <a class="nav-link" href="{% url 'appointments:doctor_list' %}">Find Doctor</a>
+                            <li class="nav-item">
+                                <a class="btn btn-primary ms-2 {% if request.resolver_match.url_name == 'client_doctor_list' %}active{% endif %}" href="{% url 'appointments:client_doctor_list' %}">
+                                    <i class="fas fa-search me-1"></i> Find Doctor
+                                </a>
+                            </li>
                             {% else %}
                             <a class="nav-link" href="{% url 'appointments:doctor_list' %}">Doctors</a>
                             {% endif %}
